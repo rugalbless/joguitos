@@ -44,6 +44,12 @@ celular ──WebSocket──▶ Worker (/parties/room/ABCD) ──▶ Durable O
 
 ---
 
+## Próximos passos (ordem combinada)
+1. **QR Code da sala, passar a coroa, vibração e sons com mudo**: rápidos e mudam a experiência na roda.
+2. **Validar o código da sala, limitar mensagens e limpar salas abandonadas**: o site já é público, então isso protege o plano gratuito.
+3. **Modo TV/telão ou um 4º jogo**: o próximo salto de diversão.
+4. **PWA** fica para o fim, junto com o polimento.
+
 ## Roteiro
 
 ### Fase 0 — Fundação ✅ (feito)
@@ -56,11 +62,10 @@ celular ──WebSocket──▶ Worker (/parties/room/ABCD) ──▶ Durable O
 - [x] Primeiro "jogo": **Placar da Galera** (removido depois; o placar geral da sala continua)
 
 ### Fase 1 — Lobby redondo e primeiro deploy
-- [ ] Deploy no Cloudflare (`npm run deploy`) e teste real com 4 ou mais celulares
-- [ ] QR Code do link da sala (gerado no próprio navegador)
+- [x] Deploy no Cloudflare (`npm run deploy`) e teste real com a galera
+- [x] QR Code do link da sala (gerado no próprio navegador)
 - [ ] Anfitrião passa a coroa manualmente
 - [ ] Vibração (`navigator.vibrate`) e sons curtos em eventos importantes, com botão de mudo
-- [ ] PWA: instalável na tela inicial, ícones, tela cheia
 - [ ] Validar o código da sala no Worker (`onBeforeConnect`) e limitar a taxa de mensagens
 - [ ] Limpar salas abandonadas (alarme do Durable Object apaga o storage depois de ~6h sem uso)
 
@@ -121,8 +126,9 @@ Ideias para o Não Fale: modo "ninguém pode repetir ninguém" (quem falar igual
 - [ ] Animações de transição (View Transitions / Motion), confetes, microinterações
 - [ ] Acessibilidade: contraste, foco visível, `prefers-reduced-motion` (já respeitado)
 - [ ] Filtro de palavrões nos apelidos e textos livres
-- [ ] Página "Como jogar" de cada jogo
+- [x] Página "Como jogar" de cada jogo
 - [ ] CI no GitHub Actions: typecheck + testes + deploy automático na `main`
+- [ ] PWA: testar a instalação na tela inicial, ícones e tela cheia (o manifest já existe)
 
 ### Ideias para depois
 - Times automáticos, modo "beber" opcional, jogos criados pela comunidade, i18n (es/en), domínio próprio (esse é o único item pago, então é opcional).

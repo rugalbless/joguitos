@@ -3,6 +3,7 @@ import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { GAMES, getGame } from "../../shared/games";
 import { LIMITS, cleanHandle, isValidRoomCode } from "../../shared/protocol";
 import { mascotUrl } from "../../shared/mascots";
+import { RoomQrSheet } from "../components/RoomQr";
 import { GAME_SCREENS } from "../games";
 import { Layout } from "../components/Layout";
 import { Scoreboard } from "../components/Scoreboard";
@@ -308,6 +309,7 @@ function Lobby({ room }: WithState) {
 
 function RoomCodeCard({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const url = `${location.origin}/sala/${code}`;
 
   async function share() {
@@ -330,9 +332,15 @@ function RoomCodeCard({ code }: { code: string }) {
         <p className="text-sm font-bold uppercase tracking-widest text-muted">Código da sala</p>
         <p className="font-display text-5xl font-bold tracking-[0.2em]">{code}</p>
       </div>
-      <Button variant="primary" onClick={share}>
-        {copied ? "Copiado!" : "Convidar"}
-      </Button>
+      <div className="flex shrink-0 flex-col gap-2">
+        <Button variant="primary" onClick={share}>
+          {copied ? "Copiado!" : "Convidar"}
+        </Button>
+        <Button variant="soft" onClick={() => setShowQr(true)}>
+          QR Code
+        </Button>
+      </div>
+      {showQr && <RoomQrSheet code={code} url={url} onClose={() => setShowQr(false)} />}
     </Card>
   );
 }
