@@ -7,10 +7,20 @@ export type ShareEntry = { name: string; avatar: string; score: number; place: n
 
 export type CardFormat = "story" | "post";
 
-/** Medidas de cada formato. No story, o conteúdo fica longe do topo e do rodapé (onde o Instagram põe a interface). */
+/**
+ * Medidas de cada formato. No story, o conteúdo fica longe do topo e do rodapé (onde o Instagram põe a
+ * interface e a barra de "Responder"). A lista ocupa o espaço entre `listTop` e `listBottom`: com pouca
+ * gente as linhas crescem (até `maxGap`) e o bloco fica centralizado, sem buraco embaixo.
+ */
 const LAYOUTS = {
-  story: { W: 1080, H: 1920, block: 760, logoY: 250, labelY: 520, titleY: 630, titleSize: 112, subY: 692, rowY: 900, rowGap: 165, maxRows: 5, footY: 1790 },
-  post: { W: 1080, H: 1080, block: 390, logoY: 56, labelY: 222, titleY: 322, titleSize: 92, subY: 366, rowY: 480, rowGap: 112, maxRows: 4, footY: 1030 },
+  story: {
+    W: 1080, H: 1920, block: 700, logoY: 250, labelY: 480, titleY: 590, titleSize: 112, subY: 650,
+    listTop: 740, listBottom: 1560, minGap: 140, maxGap: 215, maxRows: 5, footY: 1640,
+  },
+  post: {
+    W: 1080, H: 1080, block: 390, logoY: 56, labelY: 222, titleY: 322, titleSize: 92, subY: 366,
+    listTop: 410, listBottom: 990, minGap: 112, maxGap: 150, maxRows: 4, footY: 1036,
+  },
 } as const;
 const C = {
   bg: "#dcc9a9",
@@ -19,6 +29,7 @@ const C = {
   red: "#b83a2d",
   green: "#4e6851",
   cream: "#f4ead8",
+  mustard: "#c99a4a",
 };
 
 function loadImage(src: string) {
@@ -54,23 +65,43 @@ function circleImage(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null
   ctx.stroke();
 }
 
-/** A carinha do logo, desenhada à mão. */
-function logo(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, box: string, face: string) {
+/**
+ * "joguitos" gigante de fundo no bloco vermelho, como textura de pôster: letras grandes, sobrepostas
+ * e translúcidas nas cores da paleta, para não brigar com o título nem com o ranking.
+ */
+function backdropWord(ctx: CanvasRenderingContext2D, W: number, block: number, font: (s: number) => string) {
+  const lines = ["jogui", "tos"];
+  const tones = [C.cream, C.mustard, C.green, "#8c2a20"];
+  const squeeze = 0.78; // letras mais juntas que o normal, para se sobreporem como no pôster
+  const margin = 36;
+  ctx.save();
   ctx.beginPath();
-  ctx.roundRect(x, y, s, s, s * 0.3);
-  ctx.fillStyle = box;
-  ctx.fill();
-  ctx.fillStyle = face;
-  ctx.beginPath();
-  ctx.arc(x + s * 0.34, y + s * 0.4, s * 0.09, 0, Math.PI * 2);
-  ctx.arc(x + s * 0.66, y + s * 0.4, s * 0.09, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.lineWidth = s * 0.09;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = face;
-  ctx.arc(x + s / 2, y + s * 0.53, s * 0.18, 0.2 * Math.PI, 0.8 * Math.PI);
-  ctx.stroke();
+  ctx.rect(0, 0, W, block);
+  ctx.clip();
+  // Maior tamanho em que as duas linhas cabem inteiras: na largura e na altura do bloco
+  // (a linha de cima ocupa ~0,8 do tamanho acima da base, e a de baixo desce 0,7 por linha).
+  ctx.font = font(100);
+  // Largura real da linha: as letras avançam apertadas, mas a última aparece inteira.
+  const lineWidth = (l: string) =>
+    [...l].reduce((w, ch, i, all) => w + ctx.measureText(ch).width * (i === all.length - 1 ? 1 : squeeze), 0);
+  const widest = Math.max(...lines.map((l) => lineWidth(l)));
+  const size = Math.min(((W - margin * 2) / widest) * 100, (block - margin * 2) / 1.5);
+  ctx.font = font(size);
+  ctx.textBaseline = "alphabetic";
+  ctx.globalAlpha = 0.17;
+  const lineH = size * 0.7;
+  // A linha de baixo apoia no pé do bloco vermelho; o "j" e o "g" de cima descem sobre ela.
+  const firstBase = block - margin - lineH;
+  lines.forEach((line, row) => {
+    const advances = [...line].map((ch) => ctx.measureText(ch).width * squeeze);
+    let x = W - margin - lineWidth(line); // encostada à direita, no espaço que o título deixa livre
+    [...line].forEach((ch, i) => {
+      ctx.fillStyle = tones[(i + row * 2) % tones.length];
+      ctx.fillText(ch, x, firstBase + row * lineH);
+      x += advances[i];
+    });
+  });
+  ctx.restore();
 }
 
 /** Corta o texto com "…" para caber na largura. */
@@ -84,7 +115,16 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
 export async function renderRankingCard(game: string, subtitle: string, unit: string, entries: ShareEntry[], format: CardFormat = "story") {
   const L = LAYOUTS[format];
   const { W, H } = L;
-  const k = L.rowGap / 140; // escala das linhas do ranking
+  const rows = entries.slice(0, L.maxRows);
+  const extra = entries.length > rows.length ? 1 : 0; // linha do "+ N jogadores"
+  const room = L.listBottom - L.listTop;
+  const gap = Math.max(L.minGap, Math.min(L.maxGap, room / (rows.length + extra * 0.6)));
+  const k = gap / 140; // escala das linhas do ranking
+  // Centraliza a lista no espaço que sobra entre o topo vermelho e o rodapé.
+  const firstY = L.listTop + (room - gap * (rows.length + extra * 0.6)) / 2 + gap / 2;
+  // Colunas acompanham a escala, para o avatar maior não encostar no número nem no nome.
+  const avX = 200 + 50 * k;
+  const nameX = avX + 52 * k + 24;
   await document.fonts?.load("700 40px Fredoka").catch(() => {});
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -97,29 +137,26 @@ export async function renderRankingCard(game: string, subtitle: string, unit: st
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = C.red;
   ctx.fillRect(0, 0, W, L.block);
+  backdropWord(ctx, W, L.block, (n) => font(n));
 
-  logo(ctx, 72, L.logoY, 72, C.cream, C.red);
+  const titleMax = W - 144;
+
   ctx.fillStyle = C.cream;
-  ctx.font = font(50);
-  ctx.textBaseline = "middle";
-  ctx.fillText("joguitos", 162, L.logoY + 38);
-  ctx.textBaseline = "alphabetic";
   ctx.font = font(30, 800, "Nunito");
   ctx.letterSpacing = "8px";
   ctx.fillText("RANKING FINAL", 72, L.labelY);
   ctx.letterSpacing = "0px";
   ctx.font = font(L.titleSize);
-  ctx.fillText(fit(ctx, game, W - 144), 72, L.titleY);
+  ctx.fillText(fit(ctx, game, titleMax), 72, L.titleY);
   ctx.globalAlpha = 0.8;
   ctx.font = font(32, 600, "Nunito");
-  ctx.fillText(fit(ctx, subtitle, W - 144), 72, L.subY);
+  ctx.fillText(fit(ctx, subtitle, titleMax), 72, L.subY);
   ctx.globalAlpha = 1;
 
   // Ranking em lista, com o @ de cada um (quem preencheu) para marcar no story
-  const rows = entries.slice(0, L.maxRows);
   const imgs = await Promise.all(rows.map((e) => avatarImage(e.avatar)));
   rows.forEach((e, i) => {
-    const y = L.rowY + i * L.rowGap;
+    const y = firstY + i * gap;
     const first = e.place === 0;
     if (first) {
       ctx.beginPath();
@@ -130,30 +167,30 @@ export async function renderRankingCard(game: string, subtitle: string, unit: st
     ctx.textAlign = "center";
     ctx.fillStyle = first ? C.red : C.muted;
     ctx.font = font((first ? 64 : 52) * k);
-    ctx.fillText(`${e.place + 1}`, 130, y + 20 * k);
-    circleImage(ctx, imgs[i], 250, y, (first ? 50 : 44) * k, first ? C.red : C.green);
+    ctx.fillText(`${e.place + 1}`, 125, y + 20 * k);
+    circleImage(ctx, imgs[i], avX, y, (first ? 50 : 44) * k, first ? C.red : C.green);
 
     ctx.textAlign = "left";
     ctx.fillStyle = C.ink;
     ctx.font = font((first ? 50 : 44) * k);
-    ctx.fillText(fit(ctx, e.name, 500), 320, e.handle ? y - 2 * k : y + 16 * k);
+    ctx.fillText(fit(ctx, e.name, W - 300 - nameX), nameX, e.handle ? y - 2 * k : y + 16 * k);
     if (e.handle) {
       ctx.fillStyle = first ? C.red : C.muted;
       ctx.font = font(28 * k, 800, "Nunito");
-      ctx.fillText(fit(ctx, `@${e.handle}`, 500), 320, y + 38 * k);
+      ctx.fillText(fit(ctx, `@${e.handle}`, W - 300 - nameX), nameX, y + 38 * k);
     }
 
     ctx.textAlign = "right";
     ctx.fillStyle = first ? C.red : C.ink;
     ctx.font = font((first ? 52 : 44) * k);
-    ctx.fillText(`${e.score}`, W - 150, y + 16 * k);
+    ctx.fillText(`${e.score}`, W - 72 - 52 * k, y + 16 * k);
     ctx.fillStyle = C.muted;
     ctx.font = font(26 * k, 700, "Nunito");
     ctx.fillText(unit, W - 72, y + 14 * k);
 
     if (!first && i < rows.length - 1) {
       ctx.fillStyle = "rgba(29,28,26,0.12)";
-      ctx.fillRect(80, y + L.rowGap / 2, W - 160, 2);
+      ctx.fillRect(80, y + gap / 2, W - 160, 2);
     }
   });
 
@@ -162,7 +199,7 @@ export async function renderRankingCard(game: string, subtitle: string, unit: st
     ctx.fillStyle = C.muted;
     ctx.font = font(30, 700, "Nunito");
     const more = entries.length - L.maxRows;
-    ctx.fillText(`+ ${more} ${more === 1 ? "jogador" : "jogadores"}`, W / 2, L.rowY + L.maxRows * L.rowGap - L.rowGap * 0.3);
+    ctx.fillText(`+ ${more} ${more === 1 ? "jogador" : "jogadores"}`, W / 2, firstY + rows.length * gap - gap * 0.25);
   }
 
   // Rodapé

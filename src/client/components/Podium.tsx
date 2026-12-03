@@ -1,5 +1,4 @@
 import type { Player } from "../../shared/protocol";
-import { Emoji } from "./Emoji";
 import { Avatar, cx } from "./ui";
 
 /** `rank` (opcional) desempata quando o placar não basta: maior é melhor. Sem ele, vale o `score`. */
@@ -17,9 +16,9 @@ export function placesOf(entries: PodiumEntry[]) {
 // Ordem visual 2º, 1º, 3º. Sobem devagar, 3º → 2º → 1º, para criar suspense.
 // `delay` é quando a coluna começa a subir. A pessoa cai em cima dela logo depois.
 const SLOTS = [
-  { place: 1, height: "h-28", delay: 2.2, medal: "🥈", tone: "bg-sky/70" },
-  { place: 0, height: "h-40", delay: 3.8, medal: "🥇", tone: "bg-mustard" },
-  { place: 2, height: "h-20", delay: 0.6, medal: "🥉", tone: "bg-plum/70" },
+  { place: 1, height: "h-28", delay: 2.2, tone: "bg-sky/70" },
+  { place: 0, height: "h-40", delay: 3.8, tone: "bg-mustard" },
+  { place: 2, height: "h-20", delay: 0.6, tone: "bg-plum/70" },
 ];
 
 /**
@@ -33,7 +32,7 @@ export function Podium({ entries, hideFirst = false, unit = "pts" }: { entries: 
 
   return (
     <div className="flex items-end justify-center gap-2 pt-24">
-      {SLOTS.map(({ place, height, delay, medal, tone }) => {
+      {SLOTS.map(({ place, height, delay, tone }) => {
         const people = group(place);
         if (people.length === 0) return <div key={place} className="w-1/3 max-w-32" />;
         const mystery = place === 0 && hideFirst;
@@ -54,9 +53,6 @@ export function Podium({ entries, hideFirst = false, unit = "pts" }: { entries: 
                 // O 1º lugar, quando aparece depois da revelação, cai na hora.
                 style={{ animationDelay: place === 0 ? "0.2s" : `${delay + 1.2}s` }}
               >
-                <span className="text-3xl">
-                  <Emoji e={medal} />
-                </span>
                 <div className={cx("flex", tied && "-space-x-3")}>
                   {people.map((e) => (
                     <Avatar key={e.player.id} avatar={e.player.avatar} size={tied ? "sm" : place === 0 ? "lg" : "md"} online={e.player.connected} />
