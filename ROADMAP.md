@@ -64,7 +64,7 @@ celular ──WebSocket──▶ Worker (/parties/room/ABCD) ──▶ Durable O
 ### Fase 1 — Lobby redondo e primeiro deploy
 - [x] Deploy no Cloudflare (`npm run deploy`) e teste real com a galera
 - [x] QR Code do link da sala (gerado no próprio navegador)
-- [ ] Anfitrião passa a coroa manualmente
+- [x] Anfitrião passa a coroa manualmente
 - [ ] Vibração (`navigator.vibrate`) e sons curtos em eventos importantes, com botão de mudo
 - [ ] Validar o código da sala no Worker (`onBeforeConnect`) e limitar a taxa de mensagens
 - [ ] Limpar salas abandonadas (alarme do Durable Object apaga o storage depois de ~6h sem uso)
@@ -121,6 +121,8 @@ Ideias para o Não Fale: modo "ninguém pode repetir ninguém" (quem falar igual
 - [ ] Estatísticas divertidas no fim ("mais votado como intruso", "mais rápido no quiz")
 - [ ] Histórico opcional das noites (Cloudflare **D1**, também grátis), sem login: um link secreto do grupo
 - [ ] Modo **TV/telão**: um notebook ou TV mostra o placar e as perguntas grandes, e os celulares viram só controle
+  - Precisa de uma tela própria, pensada para cada tamanho: identificar pela dimensão (largura, altura e orientação, e não pelo nome do aparelho) se é TV, notebook ou tablet, com um link "abrir no telão" para forçar o modo quando a detecção errar.
+  - O telão entra na sala como espectador (não joga, não conta nos jogadores) e mostra QR Code, cronômetro, revelações e o ranking em tamanho grande.
 
 ### Fase 5 — Polimento
 - [ ] Animações de transição (View Transitions / Motion), confetes, microinterações

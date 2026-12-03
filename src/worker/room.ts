@@ -157,6 +157,15 @@ export class Room extends Server<Env> {
         for (const p of this.state.players) p.score = 0;
         return;
 
+      case "make-host": {
+        if (!isHost) return "Só o anfitrião passa a coroa.";
+        const target = this.findPlayer(msg.playerId);
+        if (!target) return "Essa pessoa não está mais na sala.";
+        if (!target.connected) return "Essa pessoa está desconectada.";
+        this.state.hostId = target.id;
+        return;
+      }
+
       case "kick": {
         if (!isHost) return "Só o anfitrião remove jogadores.";
         if (msg.playerId === playerId) return;

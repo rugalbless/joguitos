@@ -32,6 +32,8 @@ export type ClientMessage =
   | { type: "back-to-lobby" }
   | { type: "reset-scores" }
   | { type: "kick"; playerId: string }
+  /** O anfitrião passa a coroa para outro jogador conectado. */
+  | { type: "make-host"; playerId: string }
   /** Ação específica do jogo atual. O formato é definido por cada jogo em src/shared/games/. */
   | { type: "game"; action: unknown };
 

@@ -1,9 +1,10 @@
 import { type ChangeEvent, type FormEvent, Suspense, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { GAMES, getGame } from "../../shared/games";
-import { LIMITS, cleanHandle, isValidRoomCode } from "../../shared/protocol";
+import { LIMITS, type Player, cleanHandle, isValidRoomCode } from "../../shared/protocol";
 import { mascotUrl } from "../../shared/mascots";
 import { RoomQrSheet } from "../components/RoomQr";
+import { Sheet } from "../components/Sheet";
 import { GAME_SCREENS } from "../games";
 import { Layout } from "../components/Layout";
 import { Scoreboard } from "../components/Scoreboard";
@@ -215,6 +216,9 @@ function Lobby({ room }: WithState) {
     else if (isHost && state.phase === "lobby") send({ type: "select-game", gameId: wanted });
   }, [wanted, isHost, state.phase, state.gameId, send, setParams]);
   const online = state.players.filter((p) => p.connected).length;
+  const [managing, setManaging] = useState<string | null>(null);
+  // Some sozinho se a pessoa sair da sala ou se eu deixar de ser o anfitrião.
+  const managed = isHost ? state.players.find((p) => p.id === managing) : undefined;
 
   return (
     <>
@@ -228,27 +232,50 @@ function Lobby({ room }: WithState) {
           </span>
         </div>
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-          {state.players.map((p) => (
-            <li key={p.id} className="flex animate-pop flex-col items-center gap-1 text-center">
-              <div className="relative">
-                <Avatar avatar={p.avatar} online={p.connected} />
-                {state.hostId === p.id && (
-                  <span className="absolute -right-1.5 -top-2.5 text-lg" title="Anfitrião">
-                    <Emoji e="👑" label="Anfitrião" />
+          {state.players.map((p) => {
+            const canManage = isHost && p.id !== me?.id;
+            return (
+              <li key={p.id} className="animate-pop">
+                <button
+                  type="button"
+                  disabled={!canManage}
+                  onClick={() => setManaging(p.id)}
+                  className="flex w-full flex-col items-center gap-1 rounded-2xl p-1 text-center transition enabled:active:scale-95 focus-visible:outline-3 focus-visible:outline-accent"
+                  aria-label={canManage ? `Opções para ${p.name}` : undefined}
+                >
+                  <div className="relative">
+                    <Avatar avatar={p.avatar} online={p.connected} />
+                    {state.hostId === p.id && (
+                      <span className="absolute -right-1.5 -top-2.5 text-lg" title="Anfitrião">
+                        <Emoji e="👑" label="Anfitrião" />
+                      </span>
+                    )}
+                  </div>
+                  <span className={cx("w-full truncate text-sm font-bold", p.id === me?.id && "text-accent")}>
+                    {p.name}
                   </span>
-                )}
-              </div>
-              <span className={cx("w-full truncate text-sm font-bold", p.id === me?.id && "text-accent")}>
-                {p.name}
-              </span>
-              {isHost && p.id !== me?.id && (
-                <button className="text-xs text-muted underline" onClick={() => send({ type: "kick", playerId: p.id })}>
-                  remover
                 </button>
-              )}
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
+        {isHost && state.players.length > 1 && (
+          <p className="mt-3 text-center text-xs text-muted">Toque em alguém para passar a coroa ou remover.</p>
+        )}
+        {managed && (
+          <PlayerSheet
+            player={managed}
+            onClose={() => setManaging(null)}
+            onMakeHost={() => {
+              send({ type: "make-host", playerId: managed.id });
+              setManaging(null);
+            }}
+            onKick={() => {
+              send({ type: "kick", playerId: managed.id });
+              setManaging(null);
+            }}
+          />
+        )}
       </Card>
 
       {isHost ? (
@@ -304,6 +331,36 @@ function Lobby({ room }: WithState) {
         </Card>
       )}
     </>
+  );
+}
+
+type PlayerSheetProps = {
+  player: Player;
+  onClose: () => void;
+  onMakeHost: () => void;
+  onKick: () => void;
+};
+
+/** Opções do anfitrião para um jogador: passar a coroa ou remover (com confirmação). */
+function PlayerSheet({ player, onClose, onMakeHost, onKick }: PlayerSheetProps) {
+  const [confirmKick, setConfirmKick] = useState(false);
+  return (
+    <Sheet label={`Opções para ${player.name}`} onClose={onClose}>
+      <Avatar avatar={player.avatar} size="lg" online={player.connected} />
+      <h2 className="w-full truncate text-2xl font-bold">{player.name}</h2>
+      <div className="flex w-full flex-col gap-2">
+        <Button size="lg" disabled={!player.connected} onClick={onMakeHost}>
+          <Emoji e="👑" /> Passar a coroa
+        </Button>
+        {!player.connected && <p className="text-sm text-muted">Só dá para passar a coroa para quem está conectado.</p>}
+        <Button size="lg" variant="soft" onClick={() => (confirmKick ? onKick() : setConfirmKick(true))}>
+          {confirmKick ? `Remover mesmo ${player.name}?` : "Remover da sala"}
+        </Button>
+        <Button variant="ghost" onClick={onClose}>
+          Cancelar
+        </Button>
+      </div>
+    </Sheet>
   );
 }
 
