@@ -293,10 +293,10 @@ export function Answering({ s, meId, isHost, act, player }: Props) {
       <div className="flex items-center gap-4">
         <Timer left={left} total={s.config.seconds * 1000} size="md" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-muted">
+          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-muted sm:tracking-[0.2em]">
             Rodada {s.round} · {s.config.mode === "maquina" ? "tema da máquina" : `tema de ${chooser?.name ?? "?"}`}
           </p>
-          <p className="flex items-center gap-2 font-display text-3xl font-bold leading-tight">
+          <p className="flex items-center gap-2 font-display text-2xl font-bold leading-tight sm:text-3xl">
             {s.categoryEmoji && <Emoji e={s.categoryEmoji} native className="shrink-0" />}
             <span className="min-w-0">{s.category}</span>
           </p>

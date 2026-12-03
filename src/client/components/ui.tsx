@@ -29,9 +29,11 @@ export function Button({ variant = "primary", size = "md", className, ...props }
 }
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  // Padding menor no celular (sobra largura em telas de ~390px); quem passa o próprio p-* fica com ele.
+  const ownPadding = /(^|\s)p-\d/.test(className ?? "");
   return (
     <div
-      className={cx("rounded-blob border border-line bg-surface p-5 shadow-cozy", className)}
+      className={cx("rounded-blob border border-line bg-surface shadow-cozy", !ownPadding && "p-4 sm:p-5", className)}
       {...props}
     />
   );

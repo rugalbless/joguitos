@@ -150,7 +150,7 @@ function ProfileForm({ profile, onSave }: { profile: Profile; onSave: (p: Omit<P
         </label>
         <fieldset>
           <legend className="mb-2 text-sm font-bold text-muted">Escolha seu mascote</legend>
-          <div className="grid grid-cols-8 gap-1.5 px-0.5">
+          <div className="grid grid-cols-6 gap-2 px-0.5 sm:grid-cols-8 sm:gap-1.5">
             {AVATARS.map((a, i) => (
               <button
                 type="button"
@@ -185,8 +185,8 @@ function ProfileForm({ profile, onSave }: { profile: Profile; onSave: (p: Omit<P
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="font-bold">Mascote personalizado</p>
-              <p className="text-xs text-muted">{photo ? "Toque na foto pra usar" : "Uma foto sua, do pet, do que quiser"}</p>
+              <p className="font-bold leading-tight">Mascote personalizado</p>
+              <p className="text-xs leading-snug text-muted">{photo ? "Toque na foto pra usar" : "Uma foto sua, do pet, do que quiser"}</p>
             </div>
             <Button type="button" variant="soft" onClick={() => fileRef.current?.click()}>
               {photo ? "Trocar" : "Escolher"}
@@ -393,7 +393,7 @@ function RoomCodeCard({ code }: { code: string }) {
         <Button variant="primary" onClick={share}>
           {copied ? "Copiado!" : "Convidar"}
         </Button>
-        <Button variant="soft" onClick={() => setShowQr(true)}>
+        <Button variant="soft" className="bg-surface!" onClick={() => setShowQr(true)}>
           QR Code
         </Button>
       </div>

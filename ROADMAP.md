@@ -45,7 +45,7 @@ celular ──WebSocket──▶ Worker (/parties/room/ABCD) ──▶ Durable O
 ---
 
 ## Próximos passos (ordem combinada)
-1. **QR Code da sala, passar a coroa, vibração e sons com mudo**: rápidos e mudam a experiência na roda.
+1. ✅ **QR Code da sala e passar a coroa**, mais o ajuste de telas pequenas (iPhone 15). Vibração e avisos sonoros foram descartados.
 2. **Validar o código da sala, limitar mensagens e limpar salas abandonadas**: o site já é público, então isso protege o plano gratuito.
 3. **Modo TV/telão ou um 4º jogo**: o próximo salto de diversão.
 4. **PWA** fica para o fim, junto com o polimento.
@@ -65,7 +65,8 @@ celular ──WebSocket──▶ Worker (/parties/room/ABCD) ──▶ Durable O
 - [x] Deploy no Cloudflare (`npm run deploy`) e teste real com a galera
 - [x] QR Code do link da sala (gerado no próprio navegador)
 - [x] Anfitrião passa a coroa manualmente
-- [ ] Vibração (`navigator.vibrate`) e sons curtos em eventos importantes, com botão de mudo
+- [x] Ajuste para telas pequenas (~390px, iPhone 15): cartões com menos padding, 6 mascotes por linha, título menor no Não Fale
+- ~~Vibração e avisos sonoros com botão de mudo~~ (descartado)
 - [ ] Validar o código da sala no Worker (`onBeforeConnect`) e limitar a taxa de mensagens
 - [ ] Limpar salas abandonadas (alarme do Durable Object apaga o storage depois de ~6h sem uso)
 

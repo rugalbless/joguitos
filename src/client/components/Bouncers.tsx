@@ -4,6 +4,8 @@ import { Emoji } from "./Emoji";
 // Desenhos que vão aparecendo a cada batida.
 const POOL = ["🎲", "🃏", "🍿", "🎉", "🏆", "👑", "⭐", "🎈", "🧡", "🎭", "🔤", "💬", "🍕", "👻", "⚽", "🎬"];
 const SIZES = [58, 46];
+// No celular sobra pouco espaço dos lados do título: desenhos menores, para não cobrirem o texto.
+const SIZES_SMALL = [44, 36];
 const SPEED = 30; // px por segundo
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -24,6 +26,7 @@ export function Bouncers({ area, obstacles }: { area: RefObject<HTMLElement | nu
   const [emojis, setEmojis] = useState(() => [POOL[0], POOL[1]]);
   const [hits, setHits] = useState([0, 0]);
   const els = useRef<(HTMLDivElement | null)[]>([]);
+  const [sizes] = useState(() => (window.innerWidth < 640 ? SIZES_SMALL : SIZES));
 
   useEffect(() => {
     const host = area.current;
@@ -57,7 +60,7 @@ export function Bouncers({ area, obstacles }: { area: RefObject<HTMLElement | nu
 
     measure();
     // Começa em lugares livres, longe do texto.
-    const bodies: Body[] = SIZES.map((size, i) => {
+    const bodies: Body[] = sizes.map((size, i) => {
       let x = W - size - 8 - i * 70;
       let y = i === 0 ? 8 : H - size - 8;
       for (let t = 0; t < 40; t++) {
@@ -158,7 +161,7 @@ export function Bouncers({ area, obstacles }: { area: RefObject<HTMLElement | nu
 
   return (
     <>
-      {SIZES.map((size, i) => (
+      {sizes.map((size, i) => (
         <div
           key={i}
           ref={(el) => {
