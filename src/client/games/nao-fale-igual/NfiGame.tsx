@@ -431,7 +431,7 @@ export function Reveal({ s, meId, act, player }: Props) {
                   <Avatar avatar={p?.avatar ?? "❔"} size="sm" online={!!p?.connected} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-bold text-muted">{id === meId ? "Você" : p?.name}</p>
-                    <p className={cx("truncate font-display text-xl font-bold", silent && "text-muted")}>{silent ? "não respondeu" : r.answers[id]}</p>
+                    <p className={cx("wrap-break-word font-display text-xl font-bold leading-tight", silent && "text-muted")}>{silent ? "não respondeu" : r.answers[id]}</p>
                   </div>
                   {lost ? (
                     <span className="flex animate-[stamp_0.5s_both] items-center gap-1 font-display font-bold text-plum" style={{ animationDelay: `${0.5 + i * 0.12}s` }}>

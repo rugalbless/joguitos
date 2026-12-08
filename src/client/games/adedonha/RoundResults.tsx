@@ -51,7 +51,7 @@ export function RoundResults({ s, meId, isHost, act, player }: AdedonhaProps) {
                   return (
                     <li key={id} className="flex items-center gap-2 text-sm">
                       <Avatar avatar={player(id)?.avatar ?? "❔"} size="sm" />
-                      <span className="flex-1 truncate">{s.answers[id]?.[cat]?.trim() || "—"}</span>
+                      <span className="min-w-0 flex-1 wrap-break-word">{s.answers[id]?.[cat]?.trim() || "—"}</span>
                       {label && <Pill className={label.className}>{label.text}</Pill>}
                     </li>
                   );

@@ -59,17 +59,20 @@ export function Voting({ s, meId, isHost, act, player }: AdedonhaProps) {
                 <Avatar avatar={p?.avatar ?? "❔"} size="sm" online={!!p?.connected} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-bold text-muted">{mine ? "Sua resposta" : p?.name}</p>
-                  <p className={cx("truncate font-display text-2xl font-bold leading-tight", annulled && "text-muted line-through decoration-2")}>
+                  <p className={cx("wrap-break-word font-display text-2xl font-bold leading-tight", annulled && "text-muted line-through decoration-2")}>
                     {text.trim() || "—"}
                   </p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  {auto && <Pill className="bg-plum/15 text-plum">{auto}</Pill>}
-                  {!auto && (counts.get(norm) ?? 0) > 1 && <Pill className="bg-mustard/30 text-ink">repetida · 5 pts</Pill>}
-                  {!auto && rejectedBy.length > 0 && (
-                    <Pill className="bg-plum/15 text-plum">
-                      {rejectedBy.length}/{needed} não vale
-                    </Pill>
+                  {/* Os selos ficam embaixo para a resposta ter a largura toda e aparecer inteira. */}
+                  {(auto || (counts.get(norm) ?? 0) > 1 || rejectedBy.length > 0) && (
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {auto && <Pill className="bg-plum/15 text-plum">{auto}</Pill>}
+                      {!auto && (counts.get(norm) ?? 0) > 1 && <Pill className="bg-mustard/30 text-ink">repetida · 5 pts</Pill>}
+                      {!auto && rejectedBy.length > 0 && (
+                        <Pill className="bg-plum/15 text-plum">
+                          {rejectedBy.length}/{needed} não vale
+                        </Pill>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>

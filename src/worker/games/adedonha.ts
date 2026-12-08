@@ -152,6 +152,7 @@ export const adedonha: ServerGame<AdedonhaState, AdedonhaAction> = {
 
   playersChanged(s, ctx) {
     if (s.stage === "setup") maybeStart(s, ctx);
+    if (s.stage === "answering") joinLate(s, ctx);
     if (s.stage === "voting") maybeAdvanceVoting(s, ctx);
   },
 
@@ -222,6 +223,21 @@ function startRound(s: AdedonhaState, ctx: GameContext) {
   s.roundPoints = {};
   for (const id of s.participants) s.totals[id] ??= 0;
   s.stage = "answering";
+}
+
+/**
+ * Quem conecta (ou volta, ex.: saiu um instante pro WhatsApp e a rodada seguinte começou
+ * nesse meio-tempo) enquanto ainda dá pra responder entra na rodada, com menos tempo.
+ */
+function joinLate(s: AdedonhaState, ctx: GameContext) {
+  for (const id of connectedIds(ctx)) {
+    if (s.participants.includes(id)) continue;
+    s.participants.push(id);
+    s.answers[id] = s.config.categories.map(() => "");
+    s.passed[id] = [];
+    s.progress[id] = 0;
+    s.totals[id] ??= 0;
+  }
 }
 
 /** Resolvidas = preenchidas ou marcadas como "Não sei". */
