@@ -8,7 +8,7 @@ export type GameContext = {
   isConnected(playerId: string): boolean;
   /** Soma pontos no placar geral da sala (o da noite toda). */
   addScore(playerId: string, points: number): void;
-  /** Agenda uma chamada a `tick` no horário indicado (alarme do Durable Object). */
+  /** Agenda uma chamada a `tick` no horário indicado (na Cloudflare vira alarme do Durable Object; num servidor local, um setTimeout). */
   setTimer(at: number): void;
 };
 

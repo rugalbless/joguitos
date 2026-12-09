@@ -3,7 +3,7 @@
 Party games multiplayer (pt-BR) jogados presencialmente, cada jogador no celular. Hospedagem 100% gratuita no Cloudflare Workers + Durable Objects. Roteiro em ROADMAP.md: siga a fase atual.
 
 - Stack: React 19, TS, Vite (`@cloudflare/vite-plugin`), Tailwind v4, React Router, `partyserver` (servidor) e `partysocket` (cliente).
-- O servidor (`src/worker/room.ts`) é a fonte da verdade e valida toda ação. O cliente só envia intenções.
+- O servidor é a fonte da verdade e valida toda ação. O cliente só envia intenções. As regras da sala e dos jogos ficam em `src/core/` (`room.ts`, `games/`), que não pode importar nada de DOM, Workers nem Node, para rodar também no servidor local do modo offline. `src/worker/room.ts` só liga o núcleo ao Durable Object.
 - Anti-trapaça: segredo (palavra sorteada, respostas antes da revelação) nunca sai do servidor. O `view()` de cada jogo tira tudo que entregaria a resposta, inclusive listas auxiliares (ex.: palavras já usadas). Ações que dão pista (chutes) têm limite de frequência. Configurações dos jogos: só o anfitrião muda.
 - Tipos compartilhados ficam em `src/shared/` e não podem importar nada de DOM nem de Workers.
 - Cores: use sempre os tokens semânticos (`bg-surface`, `text-muted`, `bg-accent`…) definidos em `src/client/index.css`, nunca cores fixas. Isso garante o tema escuro.

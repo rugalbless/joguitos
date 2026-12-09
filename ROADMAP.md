@@ -38,7 +38,7 @@ celular ──WebSocket──▶ Worker (/parties/room/ABCD) ──▶ Durable O
 ```
 
 - `src/shared/` tem o contrato (tipos de mensagem) e o catálogo de jogos, usados pelos dois lados.
-- `src/worker/room.ts` é a fonte da verdade. O celular só manda **intenções** (`start`, `game`…) e o servidor valida tudo, inclusive quem é o anfitrião.
+- `src/core/room.ts` é a fonte da verdade (o núcleo da sala, sem depender da Cloudflare; `src/worker/room.ts` só o liga ao Durable Object). O celular só manda **intenções** (`start`, `game`…) e o servidor valida tudo, inclusive quem é o anfitrião.
 - `src/client/games/<jogo>/` tem a tela de cada jogo, carregada sob demanda.
 - Identidade: cada celular gera um `id` fixo (localStorage). Se a pessoa recarregar a página, volta para a sala com os mesmos pontos.
 
@@ -71,14 +71,14 @@ celular ──WebSocket──▶ Worker (/parties/room/ABCD) ──▶ Durable O
 - [ ] Limpar salas abandonadas (alarme do Durable Object apaga o storage depois de ~6h sem uso)
 
 ### Fase 2 — Motor de jogos (o passo mais importante)
-- [x] Interface `ServerGame` (`src/worker/games/types.ts`): `setup`, `action`, `view(playerId)`, `tick`, `playersChanged`, para que cada celular receba só **a sua visão**
+- [x] Interface `ServerGame` (`src/core/games/types.ts`): `setup`, `action`, `view(playerId)`, `tick`, `playersChanged`, para que cada celular receba só **a sua visão**
 - [x] Timers no servidor (alarme do DO), usados no STOP da Adedonha
 - [x] Ação genérica `{ type: "game", action }` com payload tipado por jogo (`src/shared/games/<jogo>.ts`)
 - [x] Pódio animado reutilizável (`src/client/components/Podium.tsx`) e ranking final com suspense igual em todos os jogos (`FinalReveal.tsx`)
 - [ ] Testes do motor com Vitest (+ `@cloudflare/vitest-pool-workers`)
 
 ### Fase 3 — Primeiros jogos de verdade
-Cada jogo é uma pasta em `src/client/games/` mais um módulo em `src/worker/games/`.
+Cada jogo é uma pasta em `src/client/games/` mais um módulo em `src/core/games/`.
 0. [x] **Adedonha**: regras na seção abaixo
 1. [x] **Mímica Relâmpago**: regras na seção abaixo
 2. [x] **Não Fale o Mesmo que Eu**: regras na seção abaixo
@@ -142,5 +142,5 @@ Ideias para o Não Fale: modo "ninguém pode repetir ninguém" (quem falar igual
 Use a Adedonha como modelo.
 1. Metadata em `src/shared/games.ts` com `status: "available"`.
 2. Tipos de estado e ação e as regras puras em `src/shared/games/<id>.ts`.
-3. Lógica do servidor em `src/worker/games/<id>.ts` (implementa `ServerGame`), registrada em `src/worker/games/index.ts`. Use `view()` para esconder segredos.
+3. Lógica do servidor em `src/core/games/<id>.ts` (implementa `ServerGame`), registrada em `src/core/games/index.ts`. Use `view()` para esconder segredos.
 4. Tela em `src/client/games/<id>/`, registrada em `src/client/games/index.ts`. A tela lê `room.game` e envia ações com `room.sendGame(...)`.
