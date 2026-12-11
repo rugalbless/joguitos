@@ -208,7 +208,7 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
       )}
 
       <div className="rounded-blob bg-surface-2 p-4">
-        <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.2em] text-muted">A galera</p>
+        <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.2em] text-muted">Progresso da partida</p>
         <ul className="flex flex-wrap gap-3">
           {s.participants
             .filter((id) => id !== meId)
