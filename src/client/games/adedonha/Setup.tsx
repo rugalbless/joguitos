@@ -46,7 +46,7 @@ export function Setup({ s, meId, isHost, act, players }: AdedonhaProps) {
                 onClick={() => act({ type: "toggle-category", name: c })}
                 aria-pressed={on}
                 className={cx(
-                  "rounded-full border-2 px-3 py-1.5 text-sm font-bold transition active:scale-95",
+                  "rounded-lg border-2 px-3 py-1.5 text-sm font-bold transition active:scale-95",
                   on ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface-2 text-muted",
                 )}
               >

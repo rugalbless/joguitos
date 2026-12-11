@@ -16,9 +16,9 @@ export function placesOf(entries: PodiumEntry[]) {
 // Ordem visual 2º, 1º, 3º. Sobem devagar, 3º → 2º → 1º, para criar suspense.
 // `delay` é quando a coluna começa a subir. A pessoa cai em cima dela logo depois.
 const SLOTS = [
-  { place: 1, height: "h-28", delay: 2.2, tone: "bg-sky/70" },
+  { place: 1, height: "h-28", delay: 2.2, tone: "bg-sky" },
   { place: 0, height: "h-40", delay: 3.8, tone: "bg-mustard" },
-  { place: 2, height: "h-20", delay: 0.6, tone: "bg-plum/70" },
+  { place: 2, height: "h-20", delay: 0.6, tone: "bg-plum" },
 ];
 
 /**
@@ -69,7 +69,7 @@ export function Podium({ entries, hideFirst = false, unit = "pts" }: { entries: 
               className={cx("mt-2 w-full origin-bottom animate-rise rounded-t-2xl shadow-cozy", height, tone)}
               style={{ animationDelay: `${delay}s` }}
             >
-              <span className="block pt-2 text-center font-display text-3xl font-bold text-ink/70">{place + 1}º</span>
+              <span className="block pt-2 text-center font-display text-3xl font-bold text-ink">{place + 1}º</span>
             </div>
           </div>
         );

@@ -1,10 +1,11 @@
 import {
   ADEDONHA_DEFAULT_CATEGORIES,
-  ADEDONHA_LETTERS,
+  LETTER_MEMORY,
   ADEDONHA_LIMITS as L,
   type AdedonhaAction,
   type AdedonhaState,
   type AnswerResult,
+  drawLetter,
   rejectionKey,
   scoreCategory,
 } from "../../shared/games/adedonha";
@@ -13,8 +14,15 @@ import type { GameContext, ServerGame } from "./types";
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, Math.trunc(n)));
 
 export const adedonha: ServerGame<AdedonhaState, AdedonhaAction> = {
-  setup() {
-    return freshState({ categories: [...ADEDONHA_DEFAULT_CATEGORIES], custom: [], rounds: L.defaultRounds });
+  setup(_ctx, memory) {
+    const s = freshState({ categories: [...ADEDONHA_DEFAULT_CATEGORIES], custom: [], rounds: L.defaultRounds });
+    const recent = (memory as { recentLetters?: unknown } | undefined)?.recentLetters;
+    if (Array.isArray(recent)) s.recentLetters = recent.filter((l): l is string => typeof l === "string").slice(-LETTER_MEMORY);
+    return s;
+  },
+
+  remember(s) {
+    return { recentLetters: s.recentLetters ?? [] };
   },
 
   action(s, me, a, ctx) {
@@ -136,7 +144,8 @@ export const adedonha: ServerGame<AdedonhaState, AdedonhaAction> = {
       case "restart": {
         if (s.stage !== "final") return;
         if (!isHost) return "Só o anfitrião reinicia.";
-        Object.assign(s, freshState(s.config));
+        // A memória de letras atravessa partidas: quem joga de novo não pega as mesmas letras.
+        Object.assign(s, freshState(s.config), { recentLetters: s.recentLetters ?? [] });
         return;
       }
     }
@@ -177,6 +186,7 @@ function freshState(config: AdedonhaState["config"]): AdedonhaState {
     round: 0,
     letter: null,
     usedLetters: [],
+    recentLetters: [],
     participants: [],
     answers: {},
     passed: {},
@@ -203,9 +213,8 @@ function maybeStart(s: AdedonhaState, ctx: GameContext) {
 }
 
 function startRound(s: AdedonhaState, ctx: GameContext) {
-  let pool = ADEDONHA_LETTERS.filter((l) => !s.usedLetters.includes(l));
-  if (pool.length === 0) pool = ADEDONHA_LETTERS;
-  const letter = pool[Math.floor(Math.random() * pool.length)];
+  const letter = drawLetter(s.usedLetters, s.recentLetters ?? []);
+  s.recentLetters = [...(s.recentLetters ?? []), letter].slice(-LETTER_MEMORY);
 
   s.participants = connectedIds(ctx);
   s.round += 1;

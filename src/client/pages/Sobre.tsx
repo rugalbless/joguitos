@@ -91,7 +91,7 @@ export function Sobre() {
             className="mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-mustard px-4 font-display text-lg font-semibold text-stage transition active:scale-95"
           >
             <Emoji e="⭐" /> Dar uma estrela
-            {stars !== null && <span className="rounded-full bg-stage/15 px-2 text-sm tabular-nums">{stars}</span>}
+            {stars !== null && <span className="rounded-lg bg-stage text-mustard px-2 text-sm tabular-nums">{stars}</span>}
           </a>
         </section>
 

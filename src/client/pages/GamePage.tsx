@@ -27,10 +27,10 @@ export function GamePage() {
         <h1 className="text-4xl font-bold">{game.name}</h1>
         <p className="max-w-[40ch] opacity-90">{guide.intro}</p>
         <div className="flex flex-wrap justify-center gap-1.5">
-          <Pill className="bg-accent-ink/20 text-accent-ink">
+          <Pill className="bg-accent-strong text-accent-ink">
             {game.minPlayers}–{game.maxPlayers} pessoas
           </Pill>
-          <Pill className="bg-accent-ink/20 text-accent-ink">{game.minutes} min</Pill>
+          <Pill className="bg-accent-strong text-accent-ink">{game.minutes} min</Pill>
         </div>
       </section>
 

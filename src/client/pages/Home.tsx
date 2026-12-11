@@ -80,7 +80,7 @@ export function Home() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-lg font-bold">{g.name}</h3>
-                    {g.status === "soon" && <Pill className="bg-mustard/25 text-ink">em breve</Pill>}
+                    {g.status === "soon" && <Pill className="bg-mustard-soft text-ink">em breve</Pill>}
                   </div>
                   <p className="mt-1 text-sm text-muted">{g.tagline}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -105,7 +105,7 @@ export function Home() {
         </section>
 
         {/* Rodapé em "pílula" com blur: só em volta dos textos, não ocupa a largura toda. */}
-        <footer className="mx-auto mt-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 whitespace-nowrap rounded-full border border-line/60 bg-bg/60 px-4 py-2.5 text-[13px] text-muted shadow-cozy backdrop-blur-xl backdrop-saturate-150 sm:gap-x-3 sm:px-5 sm:text-sm">
+        <footer className="mx-auto mt-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 whitespace-nowrap rounded-lg border border-line bg-surface px-4 py-2.5 text-[13px] text-muted shadow-cozy sm:gap-x-3 sm:px-5 sm:text-sm">
           <span>
             Feito com <Emoji e="🧡" label="amor" /> por{" "}
             <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="font-bold text-ink hover:text-accent">

@@ -29,6 +29,16 @@
   color-scheme: light;
 }
 
+/* Tons claros SÓLIDOS (sem transparência) para fundos de seleção e etiquetas. Ficam fora do tema
+   escuro de propósito: calculam a partir das cores do tema que estiver valendo. */
+:root {
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --sage-soft: color-mix(in srgb, var(--sage) 28%, var(--surface));
+  --mustard-soft: color-mix(in srgb, var(--mustard) 38%, var(--surface));
+  --plum-soft: color-mix(in srgb, var(--plum) 18%, var(--surface));
+  --stage-soft: color-mix(in srgb, var(--stage-ink) 14%, var(--stage));
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #1d1c1a;
@@ -65,6 +75,11 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-sage-soft: var(--sage-soft);
+  --color-mustard-soft: var(--mustard-soft);
+  --color-plum-soft: var(--plum-soft);
+  --color-stage-soft: var(--stage-soft);
   --color-sage: var(--sage);
   --color-mustard: var(--mustard);
   --color-plum: var(--plum);
@@ -74,7 +89,12 @@
   --color-stage-ink: var(--stage-ink);
 
   --shadow-cozy: var(--shadow);
-  --radius-blob: 1.75rem;
+  /* Cantos mais retos: os raios do Tailwind ficam menores aqui, e todo rounded-* acompanha. */
+  --radius-blob: 0.875rem;
+  --radius-3xl: 0.875rem;
+  --radius-2xl: 0.625rem;
+  --radius-xl: 0.5rem;
+  --radius-lg: 0.375rem;
 
   --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-float: float 6s ease-in-out infinite;

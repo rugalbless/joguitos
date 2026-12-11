@@ -12,7 +12,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
   // Portal no body: um pai com animação (transform) prenderia o `fixed` dentro dele.
   return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-stage/60 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-stage/70 sm:items-center"
       onClick={onClose}
     >
       <div

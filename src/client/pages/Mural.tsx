@@ -40,7 +40,7 @@ function Polaroid({
     >
       <figure className="relative animate-[bob_6s_ease-in-out_infinite] rounded-md bg-surface p-2 pb-3 shadow-cozy" style={{ animationDelay: `${-index * 1.3}s` }}>
         {/* fita adesiva */}
-        <span className="absolute -top-3 left-1/2 h-6 w-16 -translate-x-1/2 -rotate-3 rounded-sm bg-mustard/60" aria-hidden />
+        <span className="absolute -top-3 left-1/2 h-6 w-16 -translate-x-1/2 -rotate-3 rounded-sm bg-mustard" aria-hidden />
         <img
           src={photoUrl(photo.id)}
           alt={`Foto da galera: ${photo.occasion} em ${photo.city}, ${photo.uf}`}
@@ -138,7 +138,7 @@ function PostForm({ onClose, onPosted }: { onClose: () => void; onPosted: () => 
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-stage/60 backdrop-blur-sm sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-stage/70 sm:items-center" onClick={onClose}>
       <div
         className="max-h-[92dvh] w-full max-w-lg animate-[fade-up_0.35s_ease-out_both] overflow-y-auto rounded-t-blob bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-cozy sm:rounded-blob"
         onClick={(e) => e.stopPropagation()}
@@ -204,7 +204,7 @@ function PostForm({ onClose, onPosted }: { onClose: () => void; onPosted: () => 
                     key={o}
                     onClick={() => setOccasion(o)}
                     aria-pressed={occasion === o}
-                    className={cx("rounded-full border-2 px-3 py-1 text-sm font-bold transition", occasion === o ? "border-accent bg-accent text-accent-ink" : "border-line text-muted")}
+                    className={cx("rounded-lg border-2 px-3 py-1 text-sm font-bold transition", occasion === o ? "border-accent bg-accent text-accent-ink" : "border-line text-muted")}
                   >
                     {o}
                   </button>
@@ -444,7 +444,7 @@ export function Mural() {
       {away !== null && (
         <button
           onClick={() => goCenter()}
-          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 animate-pop items-center gap-2 rounded-full bg-accent px-5 py-3 font-display text-lg font-semibold text-accent-ink shadow-cozy"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 animate-pop items-center gap-2 rounded-lg bg-accent px-5 py-3 font-display text-lg font-semibold text-accent-ink shadow-cozy"
         >
           <span className="inline-block transition-transform" style={{ transform: `rotate(${away}deg)` }} aria-hidden>
             ↑

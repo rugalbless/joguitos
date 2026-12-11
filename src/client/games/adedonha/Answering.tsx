@@ -89,7 +89,7 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
   return (
     <>
       <div className="flex items-center gap-4">
-        <div className="grid size-24 shrink-0 animate-pop place-items-center rounded-[1.75rem] bg-accent font-display text-7xl font-bold leading-none text-accent-ink">
+        <div className="grid size-24 shrink-0 animate-pop place-items-center rounded-blob bg-accent font-display text-7xl font-bold leading-none text-accent-ink">
           {letter}
         </div>
         <div className="min-w-0 flex-1">
@@ -126,11 +126,11 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
               aria-selected={i === current}
               onClick={() => go(i)}
               className={cx(
-                "shrink-0 snap-start whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-bold transition",
+                "shrink-0 snap-start whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-bold transition",
                 i === current
                   ? "bg-ink text-bg"
                   : filled
-                    ? "bg-sage/25 text-ink"
+                    ? "bg-sage-soft text-ink"
                     : skipped
                       ? "bg-surface-2 text-muted line-through"
                       : "border border-line bg-surface text-muted",
@@ -184,7 +184,7 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
               disabled={stopping}
               onClick={dontKnow}
               aria-pressed={currentPassed}
-              className={cx(currentPassed && "ring-2 ring-muted/40")}
+              className={cx(currentPassed && "ring-2 ring-muted")}
             >
               {currentPassed ? "Desfazer" : "Não sei"}
             </Button>
@@ -233,7 +233,7 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
       )}
 
       {stopping && (
-        <div className="fixed inset-0 z-30 grid place-items-center bg-bg/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-30 grid place-items-center bg-bg">
           <div className="text-center">
             <p className="animate-stamp rounded-3xl border-8 border-accent px-8 py-4 font-display text-7xl font-bold text-accent">
               STOP!

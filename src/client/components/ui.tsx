@@ -43,7 +43,7 @@ export function Pill({ children, className }: { children: ReactNode; className?:
   return (
     <span
       className={cx(
-        "inline-flex items-center rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-bold text-muted",
+        "inline-flex items-center rounded-lg bg-surface-2 px-2.5 py-0.5 text-xs font-bold text-muted",
         className,
       )}
     >

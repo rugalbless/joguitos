@@ -17,7 +17,7 @@ function GuessFeed({ s, meId, player }: Pick<MimicaProps, "s" | "meId" | "player
             <span className="font-bold">{g.by === meId ? "Você" : player(g.by)?.name}:</span>{" "}
             <span className="text-muted line-through decoration-plum/60">{g.text}</span>
           </span>
-          {g.close && <span className="rounded-full bg-mustard/30 px-2 py-0.5 text-xs font-bold">quase!</span>}
+          {g.close && <span className="rounded-lg bg-mustard-soft px-2 py-0.5 text-xs font-bold">quase!</span>}
         </li>
       ))}
     </ul>
@@ -58,7 +58,7 @@ function MimeView({ s, meId, act, player, players, left, total }: ViewProps) {
             <li key={p.id}>
               <button
                 onClick={() => setConfirm(p.id)}
-                className={cx("flex w-full flex-col items-center gap-1 rounded-2xl p-1.5 transition active:scale-95", confirm === p.id ? "bg-sage/25 ring-2 ring-sage" : "bg-surface-2")}
+                className={cx("flex w-full flex-col items-center gap-1 rounded-2xl p-1.5 transition active:scale-95", confirm === p.id ? "bg-sage-soft ring-2 ring-sage" : "bg-surface-2")}
               >
                 <Avatar avatar={p.avatar} size="sm" online={p.connected} />
                 <span className="w-full truncate text-center text-xs font-bold">{p.name}</span>

@@ -12,7 +12,7 @@ export function Layout({ children, right }: { children: ReactNode; right?: React
   const home = useLocation().pathname === "/";
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <header className="sticky top-0 z-20 -mx-4 mb-5 flex items-center justify-between gap-3 border-b border-line/60 bg-bg/65 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl backdrop-saturate-150 sm:rounded-b-blob">
+      <header className="sticky top-0 z-20 -mx-4 mb-5 flex items-center justify-between gap-3 border-b border-line bg-bg px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:rounded-b-blob">
         <Link to="/" aria-label="joguitos, tela inicial" className="flex items-center gap-2 transition active:scale-95">
           <img src="/favicon.svg" alt="" className="size-9" />
           {home && <span className="font-display text-2xl font-bold tracking-tight">joguitos</span>}
@@ -21,7 +21,7 @@ export function Layout({ children, right }: { children: ReactNode; right?: React
           {right}
           <Link
             to="/mural"
-            className="flex h-10 items-center gap-1.5 rounded-full bg-surface-2 px-3 font-display text-sm font-bold transition hover:bg-line active:scale-95"
+            className="flex h-10 items-center gap-1.5 rounded-lg bg-surface-2 px-3 font-display text-sm font-bold transition hover:bg-line active:scale-95"
           >
             <Emoji e="📷" className="text-lg" />
             Mural

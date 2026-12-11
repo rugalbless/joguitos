@@ -35,12 +35,18 @@ export interface RoomHost {
 }
 
 /** O que precisa ser guardado para a sala voltar do mesmo jeito. */
-export type RoomSnapshot = { state: RoomState; game: unknown };
+export type RoomSnapshot = {
+  state: RoomState;
+  game: unknown;
+  /** O que cada jogo guarda de uma partida para a próxima (ex.: letras que já saíram na adedonha). */
+  memory?: Record<string, unknown>;
+};
 
 export class RoomCore {
   state: RoomState;
   /** Estado privado do jogo atual (só existe para jogos com lógica no servidor). */
   game: unknown;
+  private memory: Record<string, unknown>;
 
   constructor(
     private host: RoomHost,
@@ -56,6 +62,7 @@ export class RoomCore {
       round: 0,
     };
     this.game = saved?.game ?? null;
+    this.memory = saved?.memory ?? {};
   }
 
   connect(connection: RoomConnection) {
@@ -144,7 +151,8 @@ export class RoomCore {
         if (online < game.minPlayers) return `Esse jogo precisa de pelo menos ${game.minPlayers} pessoas.`;
         this.state.phase = "playing";
         this.state.round += 1;
-        this.game = SERVER_GAMES[game.id]?.setup(this.gameContext()) ?? null;
+        this.rememberGame();
+        this.game = SERVER_GAMES[game.id]?.setup(this.gameContext(), this.memory[game.id]) ?? null;
         return;
       }
 
@@ -168,6 +176,7 @@ export class RoomCore {
 
       case "back-to-lobby":
         if (!isHost) return "Só o anfitrião volta pro lobby.";
+        this.rememberGame();
         this.state.phase = "lobby";
         this.game = null;
         return;
@@ -205,6 +214,12 @@ export class RoomCore {
     }
   }
 
+  /** Guarda a memória do jogo atual antes de ele ser descartado. */
+  private rememberGame() {
+    const sg = this.serverGame();
+    if (sg?.remember && this.state.gameId) this.memory[this.state.gameId] = sg.remember(this.game);
+  }
+
   private serverGame() {
     if (this.state.phase !== "playing" || !this.game || !this.state.gameId) return undefined;
     return SERVER_GAMES[this.state.gameId];
@@ -233,7 +248,7 @@ export class RoomCore {
   }
 
   private async commit() {
-    await this.host.save({ state: this.state, game: this.game });
+    await this.host.save({ state: this.state, game: this.game, memory: this.memory });
     for (const c of this.host.connections()) this.sendState(c);
   }
 

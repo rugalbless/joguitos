@@ -18,7 +18,10 @@ export type GameContext = {
  * Todos os métodos podem mutar `state`.
  */
 export interface ServerGame<S, A> {
-  setup(ctx: GameContext): S;
+  /** `memory` é o que `remember` devolveu na partida anterior deste jogo nesta sala (se houver). */
+  setup(ctx: GameContext, memory?: unknown): S;
+  /** O que vale levar para a próxima partida (precisa ser pequeno e serializável). */
+  remember?(state: S): unknown;
   /** Retorna uma mensagem de erro para o jogador, ou nada se a ação foi aceita. */
   action(state: S, playerId: string, action: A, ctx: GameContext): string | void;
   view(state: S, playerId: string, ctx: GameContext): unknown;

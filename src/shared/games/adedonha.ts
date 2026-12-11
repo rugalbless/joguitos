@@ -47,6 +47,32 @@ export const POINTS = { unique: 10, repeated: 5 } as const;
 // Letras difíceis (K, Q, W, X, Y, Z) ficam de fora.
 export const ADEDONHA_LETTERS = "ABCDEFGHIJLMNOPRSTUV".split("");
 
+/** Quantas letras sorteadas a sala lembra entre uma partida e outra, para não repetir tão cedo. */
+export const LETTER_MEMORY = 12;
+
+/**
+ * Sorteia a letra da rodada. Letra que já saiu nesta partida não volta (até acabarem as letras).
+ * Letra das partidas anteriores pode voltar, mas com menos chance quanto mais recente ela for:
+ * a que acabou de sair tem ~10% da chance de uma que não saiu, e a chance vai subindo até o normal.
+ * `recent` vai da mais antiga para a mais nova.
+ */
+export function drawLetter(usedThisMatch: string[], recent: string[], random = Math.random) {
+  let pool = ADEDONHA_LETTERS.filter((l) => !usedThisMatch.includes(l));
+  if (pool.length === 0) pool = ADEDONHA_LETTERS;
+  const weights = pool.map((l) => {
+    const i = recent.lastIndexOf(l);
+    if (i < 0) return 1;
+    const age = recent.length - 1 - i; // 0 = a última que saiu
+    return 0.1 + (0.9 * age) / LETTER_MEMORY;
+  });
+  let r = random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pool.length; i++) {
+    r -= weights[i];
+    if (r < 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+
 export type AdedonhaStage = "setup" | "answering" | "stopping" | "voting" | "round-results" | "final";
 
 export type AnswerStatus = "unique" | "repeated" | "empty" | "wrong-letter" | "rejected";
@@ -73,6 +99,8 @@ export type AdedonhaState = {
   round: number;
   letter: string | null;
   usedLetters: string[];
+  /** Últimas letras sorteadas na sala, atravessando partidas (a mais nova no fim). Diminui a chance de repetir. */
+  recentLetters?: string[];
   /** Quem joga a rodada atual (quem chega no meio entra na próxima). */
   participants: string[];
   /** Respostas por jogador, na ordem das categorias. Na visão do celular, só as próprias até o STOP. */
@@ -118,6 +146,26 @@ export function normalizeAnswer(text: string) {
     .trim();
 }
 
+/**
+ * Tira o plural de uma palavra já normalizada, para "Bananas" e "Banana" contarem como a mesma resposta.
+ * Não precisa acertar o singular de verdade ("lápis" vira "lapi"): só precisa dar o mesmo resultado
+ * para o singular e o plural da mesma palavra.
+ */
+function singularWord(w: string) {
+  if (w.length < 4) return w; // "mas", "pes", "nos"... curtas demais para mexer
+  if (/(oes|aes|aos)$/.test(w)) return w.slice(0, -3) + "ao"; // limões, pães, mãos
+  if (w.endsWith("ns")) return w.slice(0, -2) + "m"; // trens, nuvens
+  if (/[aeou]is$/.test(w)) return w.slice(0, -2) + "l"; // animais, papéis, lençóis, azuis
+  if (/[rzs]es$/.test(w)) return w.slice(0, -2); // flores, luzes, ingleses
+  if (w.endsWith("s")) return w.slice(0, -1); // bananas, gatos
+  return w;
+}
+
+/** Chave para comparar respostas: normalizada e sem plural em nenhuma palavra. */
+export function answerKey(text: string) {
+  return normalizeAnswer(text).split(" ").map(singularWord).join(" ");
+}
+
 export function startsWithLetter(text: string, letter: string) {
   return normalizeAnswer(text).startsWith(letter.toLowerCase());
 }
@@ -127,6 +175,7 @@ export const rejectionKey = (category: number, playerId: string) => `${category}
 /**
  * Pontua uma categoria. `isRejected` diz se a maioria votou contra a resposta.
  * Respostas válidas únicas valem 10. Respostas válidas que aparecem igual para mais de um jogador valem 5.
+ * Singular e plural contam como iguais ("Gato" e "Gatos" são a mesma resposta).
  */
 export function scoreCategory(
   answers: Record<string, string>,
@@ -141,7 +190,7 @@ export function scoreCategory(
     if (!norm) out[id] = { status: "empty", points: 0 };
     else if (!norm.startsWith(letter.toLowerCase())) out[id] = { status: "wrong-letter", points: 0 };
     else if (isRejected(id)) out[id] = { status: "rejected", points: 0 };
-    else valid[id] = norm;
+    else valid[id] = answerKey(raw);
   }
 
   const counts = new Map<string, number>();

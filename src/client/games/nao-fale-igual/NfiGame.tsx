@@ -124,7 +124,7 @@ export function Setup({ s, isHost, act, players }: Props) {
               aria-pressed={on}
               className={cx(
                 "flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition active:scale-[0.98]",
-                on ? "border-accent bg-accent/10" : "border-line bg-surface-2",
+                on ? "border-accent bg-accent-soft" : "border-line bg-surface-2",
               )}
             >
               <span className="text-4xl">
@@ -424,7 +424,7 @@ export function Reveal({ s, meId, act, player }: Props) {
                   key={id}
                   className={cx(
                     "flex animate-pop items-center gap-3 rounded-blob border bg-surface p-3 shadow-cozy",
-                    lost ? "border-plum/50" : "border-line",
+                    lost ? "border-plum" : "border-line",
                   )}
                   style={{ animationDelay: `${0.2 + i * 0.12}s` }}
                 >

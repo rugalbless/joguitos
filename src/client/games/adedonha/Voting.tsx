@@ -1,4 +1,4 @@
-import { normalizeAnswer, rejectionKey, startsWithLetter } from "../../../shared/games/adedonha";
+import { answerKey, normalizeAnswer, rejectionKey, startsWithLetter } from "../../../shared/games/adedonha";
 import { Avatar, Button, Pill, cx } from "../../components/ui";
 import type { AdedonhaProps } from "./AdedonhaGame";
 
@@ -10,7 +10,7 @@ export function Voting({ s, meId, isHost, act, player }: AdedonhaProps) {
   // Prévia de repetidas (o servidor recalcula no final).
   const counts = new Map<string, number>();
   for (const a of answers) {
-    const n = normalizeAnswer(a.text);
+    const n = answerKey(a.text);
     if (n) counts.set(n, (counts.get(n) ?? 0) + 1);
   }
 
@@ -63,12 +63,12 @@ export function Voting({ s, meId, isHost, act, player }: AdedonhaProps) {
                     {text.trim() || "—"}
                   </p>
                   {/* Os selos ficam embaixo para a resposta ter a largura toda e aparecer inteira. */}
-                  {(auto || (counts.get(norm) ?? 0) > 1 || rejectedBy.length > 0) && (
+                  {(auto || (counts.get(answerKey(text)) ?? 0) > 1 || rejectedBy.length > 0) && (
                     <div className="mt-1 flex flex-wrap gap-1">
-                      {auto && <Pill className="bg-plum/15 text-plum">{auto}</Pill>}
-                      {!auto && (counts.get(norm) ?? 0) > 1 && <Pill className="bg-mustard/30 text-ink">repetida · 5 pts</Pill>}
+                      {auto && <Pill className="bg-plum-soft text-plum">{auto}</Pill>}
+                      {!auto && (counts.get(answerKey(text)) ?? 0) > 1 && <Pill className="bg-mustard-soft text-ink">repetida · 5 pts</Pill>}
                       {!auto && rejectedBy.length > 0 && (
-                        <Pill className="bg-plum/15 text-plum">
+                        <Pill className="bg-plum-soft text-plum">
                           {rejectedBy.length}/{needed} não vale
                         </Pill>
                       )}
@@ -115,7 +115,7 @@ export function Voting({ s, meId, isHost, act, player }: AdedonhaProps) {
             {done ? "✓ Votos confirmados" : "Confirmar e ir pra próxima"}
           </Button>
         )}
-        <p className="rounded-full bg-bg/90 px-3 py-1 text-center text-sm text-muted backdrop-blur">
+        <p className="rounded-lg bg-surface px-3 py-1 text-center text-sm text-muted">
           {waiting.length === 0 ? "Tudo certo!" : `Esperando ${waiting.map((id) => (id === meId ? "você" : (player(id)?.name ?? "?"))).join(", ")}`}
         </p>
       </div>

@@ -30,7 +30,7 @@ export function Choosing({ s, meId, isHost, act, players }: MimicaProps) {
                   aria-pressed={mine}
                   className={cx(
                     "relative flex w-full flex-col items-center gap-1 rounded-2xl p-2 transition active:scale-95",
-                    mine ? "bg-accent/15 ring-2 ring-accent" : "bg-surface-2",
+                    mine ? "bg-accent-soft ring-2 ring-accent" : "bg-surface-2",
                   )}
                 >
                   <Avatar avatar={p.avatar} size="md" online={p.connected} />

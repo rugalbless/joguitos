@@ -35,7 +35,7 @@ export function Setup({ s, isHost, act, players }: MimicaProps) {
           aria-pressed={random}
           className={cx(
             "mb-2 flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition active:scale-[0.98]",
-            random ? "border-accent bg-accent/10" : "border-line bg-surface-2",
+            random ? "border-accent bg-accent-soft" : "border-line bg-surface-2",
           )}
         >
           <span className="text-3xl">
@@ -57,7 +57,7 @@ export function Setup({ s, isHost, act, players }: MimicaProps) {
                 aria-pressed={on}
                 className={cx(
                   "flex items-center gap-2 rounded-2xl border-2 px-2.5 py-2 text-left text-sm font-bold transition active:scale-95",
-                  on ? "border-accent bg-accent/10 text-ink" : "border-line bg-surface-2 text-muted",
+                  on ? "border-accent bg-accent-soft text-ink" : "border-line bg-surface-2 text-muted",
                 )}
               >
                 <span className="text-2xl">

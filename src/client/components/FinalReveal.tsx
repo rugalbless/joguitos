@@ -202,10 +202,8 @@ export function FinalReveal({ game, entries, subtitle, unit = "pts", highlight, 
       {at("dark", step) && !done && (
         <div
           onPointerDown={tapToHear}
-          className="fixed inset-0 z-30 flex animate-fade-in flex-col items-center justify-center gap-6 overflow-hidden bg-stage/95 px-6 text-center text-stage-ink [animation-duration:1.4s]"
+          className="fixed inset-0 z-30 flex animate-fade-in flex-col items-center justify-center gap-6 overflow-hidden bg-stage px-6 text-center text-stage-ink [animation-duration:1.4s]"
         >
-          {/* Holofote */}
-          <div className="pointer-events-none absolute left-1/2 top-0 h-[70vh] w-[140vw] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--mustard)_22%,transparent),transparent_65%)]" />
 
           {!at("reveal", step) ? (
             <>
@@ -238,7 +236,7 @@ export function FinalReveal({ game, entries, subtitle, unit = "pts", highlight, 
                         {highlight.chips.slice(0, 4).map((h, i) => (
                           <span
                             key={h + i}
-                            className="animate-pop rounded-full bg-stage-ink/10 px-3 py-1 text-sm font-bold"
+                            className="animate-pop rounded-lg bg-stage-soft px-3 py-1 text-sm font-bold"
                             style={{ animationDelay: `${0.4 + i * 0.25}s` }}
                           >
                             {h}
@@ -265,7 +263,7 @@ export function FinalReveal({ game, entries, subtitle, unit = "pts", highlight, 
                   ))}
                 </div>
                 <p className="font-display text-5xl font-bold leading-tight">{winners.map((w) => w.player.name).join(" e ")}!</p>
-                <span className="rounded-full bg-mustard px-4 py-1 font-display text-lg font-bold text-stage">
+                <span className="rounded-lg bg-mustard px-4 py-1 font-display text-lg font-bold text-stage">
                   {winners.length > 1 ? "Empate" : "Campeão"} · {top} {unit}
                 </span>
               </div>
@@ -273,7 +271,7 @@ export function FinalReveal({ game, entries, subtitle, unit = "pts", highlight, 
           )}
 
           {muted && (
-            <p className="absolute top-[max(1.5rem,env(safe-area-inset-top))] animate-pulse rounded-full bg-stage-ink/15 px-4 py-2 text-sm font-bold">
+            <p className="absolute top-[max(1.5rem,env(safe-area-inset-top))] animate-pulse rounded-lg bg-stage-soft px-4 py-2 text-sm font-bold">
               Toque na tela para ouvir o tambor
             </p>
           )}

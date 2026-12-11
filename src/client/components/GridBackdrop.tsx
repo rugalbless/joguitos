@@ -34,9 +34,9 @@ export function GridBackdrop() {
     <svg className="pointer-events-none fixed inset-0 -z-10 size-full" aria-hidden>
       <defs>
         <pattern id="bg-grid" width={COLS * CELL} height={ROWS * CELL} patternUnits="userSpaceOnUse">
-          <path d={LINES} fill="none" strokeWidth="1" className="stroke-line" opacity=".55" />
-          <path d={LIGHT} fill="none" strokeWidth="1" className="stroke-muted" opacity=".35" />
-          <path d={STRONG} fill="none" strokeWidth="1.8" strokeLinecap="square" className="stroke-muted" opacity=".7" />
+          <path d={LINES} fill="none" strokeWidth="1" className="stroke-line" opacity=".3" />
+          <path d={LIGHT} fill="none" strokeWidth="1" className="stroke-muted" opacity=".18" />
+          <path d={STRONG} fill="none" strokeWidth="1.8" strokeLinecap="square" className="stroke-muted" opacity=".38" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#bg-grid)" />

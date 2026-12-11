@@ -84,7 +84,7 @@ function MimeReveal({ s, act, emoji, categoryName }: Pick<MimicaProps, "s" | "ac
             <span className="text-7xl">
               <Emoji e={emoji} native />
             </span>
-            <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.15em] text-muted">{categoryName}</span>
+            <span className="rounded-lg bg-surface-2 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.15em] text-muted">{categoryName}</span>
             <p className="font-display text-4xl font-bold leading-tight text-balance">{s.word}</p>
           </div>
         ) : (

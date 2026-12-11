@@ -172,7 +172,7 @@ function ProfileForm({ profile, onSave }: { profile: Profile; onSave: (p: Omit<P
           <div
             className={cx(
               "mt-3 flex items-center gap-3 rounded-2xl border-2 border-dashed p-2 transition",
-              usingPhoto ? "border-accent bg-accent/10" : "border-line",
+              usingPhoto ? "border-accent bg-accent-soft" : "border-line",
             )}
           >
             {photo ? (
@@ -289,7 +289,7 @@ function Lobby({ room }: WithState) {
                 onClick={() => send({ type: "select-game", gameId: g.id })}
                 className={cx(
                   "flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition disabled:opacity-50",
-                  state.gameId === g.id ? "border-accent bg-accent/10" : "border-transparent bg-surface-2",
+                  state.gameId === g.id ? "border-accent bg-accent-soft" : "border-transparent bg-surface-2",
                 )}
               >
                 <span className="text-3xl">

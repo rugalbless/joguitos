@@ -4,6 +4,7 @@ import type { RoomState } from "../shared/protocol";
 
 const STATE_KEY = "state";
 const GAME_KEY = "game";
+const MEMORY_KEY = "memory";
 
 // A sala hospedada na Cloudflare: um Durable Object por sala. As regras ficam em
 // `src/core/room.ts`; aqui só ligamos o núcleo ao storage, ao alarme e aos WebSockets.
@@ -18,13 +19,15 @@ export class Room extends Server<Env> {
   async onStart() {
     const saved = await this.ctx.storage.get<RoomState>(STATE_KEY);
     const game = (await this.ctx.storage.get(GAME_KEY)) ?? null;
+    const memory = await this.ctx.storage.get<Record<string, unknown>>(MEMORY_KEY);
     const host: RoomHost = {
       connections: () => this.getConnections(),
-      save: ({ state, game }: RoomSnapshot) => this.ctx.storage.put({ [STATE_KEY]: state, [GAME_KEY]: game }),
+      save: ({ state, game, memory }: RoomSnapshot) =>
+        this.ctx.storage.put({ [STATE_KEY]: state, [GAME_KEY]: game, [MEMORY_KEY]: memory ?? {} }),
       setAlarm: (at) => void this.ctx.storage.setAlarm(at),
       logError: (message, error) => console.error(message, error),
     };
-    this.core = new RoomCore(host, this.name, { state: saved, game });
+    this.core = new RoomCore(host, this.name, { state: saved, game, memory });
   }
 
   onConnect(connection: Connection) {
