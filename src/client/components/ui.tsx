@@ -14,13 +14,14 @@ export function Button({ variant = "primary", size = "md", className, ...props }
     <button
       className={cx(
         "inline-flex items-center justify-center gap-2 rounded-2xl font-display font-semibold tracking-wide",
-        "transition active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45",
+        "transition active:scale-[0.97] disabled:pointer-events-none",
         "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent",
         size === "lg" ? "h-14 px-6 text-lg" : "h-11 px-4 text-base",
+        // Desativado com cores sólidas, sem transparência (senão a grade do fundo aparece através do botão).
         variant === "primary" &&
-          "bg-accent text-accent-ink hover:brightness-105",
-        variant === "soft" && "bg-surface-2 text-ink hover:brightness-[0.98]",
-        variant === "ghost" && "text-muted hover:bg-surface-2 hover:text-ink",
+          "bg-accent text-accent-ink hover:brightness-105 disabled:bg-accent-soft disabled:text-muted",
+        variant === "soft" && "bg-surface-2 text-ink hover:brightness-[0.98] disabled:text-muted",
+        variant === "ghost" && "text-muted hover:bg-surface-2 hover:text-ink disabled:text-line",
         className,
       )}
       {...props}

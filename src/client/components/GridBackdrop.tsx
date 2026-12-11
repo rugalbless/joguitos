@@ -31,7 +31,7 @@ const STRONG = crossesWhere(true);
 
 export function GridBackdrop() {
   return (
-    <svg className="pointer-events-none fixed inset-0 -z-10 size-full" aria-hidden>
+    <svg className="pointer-events-none fixed inset-0 -z-10 size-full dark:opacity-45" aria-hidden>
       <defs>
         <pattern id="bg-grid" width={COLS * CELL} height={ROWS * CELL} patternUnits="userSpaceOnUse">
           <path d={LINES} fill="none" strokeWidth="1" className="stroke-line" opacity=".3" />

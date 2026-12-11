@@ -194,7 +194,7 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
 
       <Button
         size="lg"
-        className="h-16 text-3xl tracking-widest"
+        className="h-16 text-3xl tracking-widest disabled:bg-accent! disabled:text-accent-ink!"
         disabled={!allDone || stopping}
         onClick={() => {
           flush();
