@@ -2,7 +2,7 @@ import { FinalReveal, type WinnerHighlight } from "../../components/FinalReveal"
 import type { PodiumEntry } from "../../components/Podium";
 import type { MimicaProps } from "./MimicaGame";
 
-export function Final({ s, isHost, act, player }: MimicaProps) {
+export function Final({ s, isHost, act, player, toLobby }: MimicaProps) {
   const entries: PodiumEntry[] = Object.entries(s.totals)
     .map(([id, score]) => ({ player: player(id)!, score }))
     .filter((e) => e.player)
@@ -28,6 +28,7 @@ export function Final({ s, isHost, act, player }: MimicaProps) {
       highlight={highlight}
       isHost={isHost}
       onRestart={() => act({ type: "restart" })}
+      onChooseGame={toLobby}
     />
   );
 }

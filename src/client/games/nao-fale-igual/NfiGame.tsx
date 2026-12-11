@@ -19,6 +19,8 @@ import { useCountdown } from "../../lib/useCountdown";
 import type { GameScreenProps } from "..";
 
 type Props = {
+  /** Volta para a escolha de jogos (só o anfitrião consegue). */
+  toLobby: () => void;
   s: NfiState;
   meId: string;
   isHost: boolean;
@@ -35,6 +37,7 @@ export default function NfiGame({ room }: GameScreenProps) {
     meId: room.me?.id ?? "",
     isHost: room.isHost,
     act: room.sendGame,
+    toLobby: () => room.send({ type: "back-to-lobby" }),
     player: (id) => room.state.players.find((p) => p.id === id),
     players: room.state.players,
   };
@@ -51,9 +54,9 @@ export default function NfiGame({ room }: GameScreenProps) {
       ) : (
         <Final {...props} />
       )}
-      {room.isHost && (
+      {room.isHost && s.stage !== "final" && (
         <Button variant="ghost" className="self-center" onClick={() => room.send({ type: "back-to-lobby" })}>
-          {s.stage === "final" ? "Voltar pro lobby" : "Encerrar e voltar pro lobby"}
+          {s.stage === "setup" ? "Escolher outro jogo" : "Encerrar e voltar pro lobby"}
         </Button>
       )}
     </div>
@@ -477,7 +480,7 @@ export function Reveal({ s, meId, act, player }: Props) {
 
 // ---------------------------------------------------------------- final
 
-function Final({ s, isHost, act, player }: Props) {
+function Final({ s, isHost, act, player, toLobby }: Props) {
   const ranking = nfiRanking(s);
   const entries: PodiumEntry[] = ranking
     // Desempate: entre eliminados, quem caiu depois fica na frente.
@@ -499,6 +502,7 @@ function Final({ s, isHost, act, player }: Props) {
       highlight={winnerId ? { label: "Fugiu do óbvio com", title: `${escapes.length} ${escapes.length === 1 ? "resposta" : "respostas"} certeira${escapes.length === 1 ? "" : "s"}`, chips: escapes } : null}
       isHost={isHost}
       onRestart={() => act({ type: "restart" })}
+      onChooseGame={toLobby}
     />
   );
 }

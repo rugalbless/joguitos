@@ -10,6 +10,8 @@ import { Reveal } from "./Reveal";
 import { Setup } from "./Setup";
 
 export type MimicaProps = {
+  /** Volta para a escolha de jogos (só o anfitrião consegue). */
+  toLobby: () => void;
   s: MimicaState;
   meId: string;
   isHost: boolean;
@@ -27,6 +29,7 @@ export default function MimicaGame({ room }: GameScreenProps) {
     meId: room.me?.id ?? "",
     isHost: room.isHost,
     act: room.sendGame,
+    toLobby: () => room.send({ type: "back-to-lobby" }),
     player: (id) => room.state.players.find((p) => p.id === id),
     players: room.state.players,
   };
@@ -47,9 +50,9 @@ export default function MimicaGame({ room }: GameScreenProps) {
         <Final {...props} />
       )}
 
-      {room.isHost && (
+      {room.isHost && s.stage !== "final" && (
         <Button variant="ghost" className="self-center" onClick={() => room.send({ type: "back-to-lobby" })}>
-          {s.stage === "final" ? "Voltar pro lobby" : "Encerrar Mímica e voltar pro lobby"}
+          {s.stage === "setup" ? "Escolher outro jogo" : "Encerrar Mímica e voltar pro lobby"}
         </Button>
       )}
     </div>

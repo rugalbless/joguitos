@@ -23,6 +23,8 @@ type Props = {
   highlight?: WinnerHighlight | null;
   isHost: boolean;
   onRestart: () => void;
+  /** Volta para a escolha de jogos (lobby). */
+  onChooseGame: () => void;
 };
 
 /** Rufar gravado (public/sounds). A batida final dele acontece em DRUM_HIT_MS. */
@@ -41,7 +43,7 @@ const ORDER: Step[] = ["podium", "dark", "drums", "points", "best", "reveal", "d
 const at = (step: Step, current: Step) => ORDER.indexOf(current) >= ORDER.indexOf(step);
 
 /** Ranking final igual em todos os jogos: pódio, suspense com tambores e revelação do 1º lugar. */
-export function FinalReveal({ game, entries, subtitle, unit = "pts", highlight, isHost, onRestart }: Props) {
+export function FinalReveal({ game, entries, subtitle, unit = "pts", highlight, isHost, onRestart, onChooseGame }: Props) {
   // Quem ficou fora do pódio (4º em diante, contando empates).
   const places = placesOf(entries);
   const rest = entries.map((e, i) => ({ ...e, place: places[i] })).filter((e) => e.place >= 3);
@@ -190,9 +192,14 @@ export function FinalReveal({ game, entries, subtitle, unit = "pts", highlight, 
           </div>
 
           {isHost ? (
-            <Button size="lg" className="animate-fade-up [animation-delay:1.2s]" onClick={onRestart}>
-              Jogar de novo
-            </Button>
+            <div className="grid animate-fade-up grid-cols-2 gap-2 [animation-delay:1.2s]">
+              <Button size="lg" onClick={onRestart}>
+                Jogar de novo
+              </Button>
+              <Button size="lg" variant="soft" onClick={onChooseGame}>
+                Outro jogo
+              </Button>
+            </div>
           ) : (
             <p className="animate-fade-up text-center text-muted [animation-delay:1.2s]">O anfitrião decide se vai ter revanche</p>
           )}

@@ -20,6 +20,8 @@ export type GameContext = {
 export interface ServerGame<S, A> {
   /** `memory` é o que `remember` devolveu na partida anterior deste jogo nesta sala (se houver). */
   setup(ctx: GameContext, memory?: unknown): S;
+  /** true quando uma mensagem no chat entregaria a resposta (ex.: alguém chutando a mímica). */
+  chatPaused?(state: S): boolean;
   /** O que vale levar para a próxima partida (precisa ser pequeno e serializável). */
   remember?(state: S): unknown;
   /** Retorna uma mensagem de erro para o jogador, ou nada se a ação foi aceita. */

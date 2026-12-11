@@ -3,7 +3,7 @@ import { FinalReveal, type WinnerHighlight } from "../../components/FinalReveal"
 import type { PodiumEntry } from "../../components/Podium";
 import type { AdedonhaProps } from "./AdedonhaGame";
 
-export function Final({ s, isHost, act, player }: AdedonhaProps) {
+export function Final({ s, isHost, act, player, toLobby }: AdedonhaProps) {
   const entries: PodiumEntry[] = Object.entries(s.totals)
     .map(([id, score]) => ({ player: player(id)!, score }))
     .filter((e) => e.player)
@@ -17,6 +17,7 @@ export function Final({ s, isHost, act, player }: AdedonhaProps) {
       highlight={bestRound(s.history ?? [], entries[0]?.player.id)}
       isHost={isHost}
       onRestart={() => act({ type: "restart" })}
+      onChooseGame={toLobby}
     />
   );
 }

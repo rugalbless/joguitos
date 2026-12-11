@@ -127,6 +127,9 @@ export const mimica: ServerGame<MimicaState, MimicaAction> = {
     if (s.stage === "choosing") maybeCloseVote(s, ctx);
   },
 
+  // A palavra aparece para o mímico no "reveal" e a galera chuta no "playing".
+  chatPaused: (s) => s.stage === "reveal" || s.stage === "playing",
+
   view(s, me, ctx) {
     const secret = (s.stage === "reveal" || s.stage === "playing") && s.mimeId !== me;
     // usedWords inclui a palavra atual e guessAt é controle interno: nada disso sai do servidor.

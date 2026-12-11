@@ -101,6 +101,8 @@ export const naoFaleIgual: ServerGame<NfiState, NfiAction> = {
     if (s.stage === "answering") maybeReveal(s, ctx);
   },
 
+  chatPaused: (s) => s.stage === "choosing" || s.stage === "answering",
+
   view(s, me, ctx) {
     const hidden = s.stage === "choosing" || s.stage === "answering";
     return {

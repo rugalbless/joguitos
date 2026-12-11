@@ -21,6 +21,8 @@ export const adedonha: ServerGame<AdedonhaState, AdedonhaAction> = {
     return s;
   },
 
+  chatPaused: (s) => s.stage === "answering" || s.stage === "stopping",
+
   remember(s) {
     return { recentLetters: s.recentLetters ?? [] };
   },

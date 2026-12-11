@@ -5,6 +5,7 @@ import { LIMITS, type Player, cleanHandle, isValidRoomCode } from "../../shared/
 import { mascotUrl } from "../../shared/mascots";
 import { RoomQrSheet } from "../components/RoomQr";
 import { Sheet } from "../components/Sheet";
+import { Chat } from "../components/Chat";
 import { GAME_SCREENS } from "../games";
 import { Layout } from "../components/Layout";
 import { Scoreboard } from "../components/Scoreboard";
@@ -76,10 +77,18 @@ function RoomInner({ code }: { code: string }) {
         <Results room={{ ...room, state }} />
       )}
 
+      {/* O chat vale a partir do momento em que a pessoa entrou na sala. Espaço no fim para o botão não cobrir nada. */}
+      {state && room.me && !editing && (
+        <>
+          <div className="h-20 shrink-0" aria-hidden />
+          <Chat room={{ ...room, state }} meId={room.me.id} />
+        </>
+      )}
+
       {error && (
         <div
           role="alert"
-          className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mx-auto max-w-md animate-pop rounded-2xl bg-ink px-4 py-3 text-center font-bold text-bg shadow-cozy"
+          className="fixed inset-x-4 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] z-30 mx-auto max-w-md animate-pop rounded-2xl bg-ink px-4 py-3 text-center font-bold text-bg shadow-cozy"
         >
           {error}
         </div>

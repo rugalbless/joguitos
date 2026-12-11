@@ -1,6 +1,7 @@
 import usePartySocket from "partysocket/react";
 import { useCallback, useEffect, useState } from "react";
-import type { ClientMessage, RoomState, ServerMessage } from "../../shared/protocol";
+import type { ChatMessage, ClientMessage, RoomState, ServerMessage } from "../../shared/protocol";
+import { LIMITS } from "../../shared/protocol";
 import type { Profile } from "./profile";
 
 export type ConnectionStatus = "connecting" | "open" | "closed" | "kicked";
@@ -11,6 +12,9 @@ export function useRoom(code: string, profile: Profile) {
   const [game, setGame] = useState<unknown>(null);
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [error, setError] = useState<string | null>(null);
+  const [chat, setChat] = useState<ChatMessage[]>([]);
+  /** Só as mensagens que chegaram agora (não o histórico de quando conectou), para os avisos na tela. */
+  const [chatIncoming, setChatIncoming] = useState<{ seq: number; messages: ChatMessage[] }>({ seq: 0, messages: [] });
 
   const socket = usePartySocket({
     party: "room",
@@ -32,6 +36,13 @@ export function useRoom(code: string, profile: Profile) {
       }
       else if (msg.type === "error") setError(msg.message);
       else if (msg.type === "kicked") setStatus("kicked");
+      else if (msg.type === "chat") {
+        if (msg.reset) setChat(msg.messages);
+        else {
+          setChat((c) => [...c, ...msg.messages].slice(-LIMITS.chatHistory));
+          setChatIncoming((i) => ({ seq: i.seq + 1, messages: msg.messages }));
+        }
+      }
     },
   });
 
@@ -63,7 +74,7 @@ export function useRoom(code: string, profile: Profile) {
   /** Atalho para mandar uma ação do jogo atual. */
   const sendGame = useCallback((action: unknown) => send({ type: "game", action }), [send]);
 
-  return { state, game, status, error, send, sendGame, me, isHost };
+  return { state, game, status, error, send, sendGame, me, isHost, chat, chatIncoming };
 }
 
 export type RoomApi = ReturnType<typeof useRoom>;

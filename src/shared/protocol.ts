@@ -22,6 +22,17 @@ export type RoomState = {
   phase: Phase;
   gameId: string | null;
   round: number;
+  /** Chat travado agora (rodada em que uma mensagem entregaria a resposta). Calculado a cada envio. */
+  chatPaused?: boolean;
+};
+
+export type ChatMessage = {
+  id: string;
+  playerId: string;
+  /** Nome na hora da mensagem (a pessoa pode sair da sala depois). */
+  name: string;
+  text: string;
+  at: number;
 };
 
 export type ClientMessage =
@@ -34,6 +45,7 @@ export type ClientMessage =
   | { type: "kick"; playerId: string }
   /** O anfitrião passa a coroa para outro jogador conectado. */
   | { type: "make-host"; playerId: string }
+  | { type: "chat"; text: string }
   /** Ação específica do jogo atual. O formato é definido por cada jogo em src/shared/games/. */
   | { type: "game"; action: unknown };
 
@@ -41,13 +53,21 @@ export type ServerMessage =
   /** `game` é a visão do jogo atual para ESTE jogador (pode esconder segredos dos outros). */
   | { type: "state"; state: RoomState; game: unknown }
   | { type: "error"; message: string }
-  | { type: "kicked" };
+  | { type: "kicked" }
+  /** Mensagens do chat. `reset`: é o histórico inteiro (ao conectar), não só as novas. */
+  | { type: "chat"; messages: ChatMessage[]; reset?: boolean };
 
 export const LIMITS = {
   maxPlayers: 16,
   maxNameLength: 16,
   /** Id de mascote oficial ou foto em data URL (JPEG/PNG/WebP pequeno). */
   maxAvatarLength: 16_000,
+  maxChatLength: 200,
+  /** Quantas mensagens a sala guarda para quem entra ou volta. */
+  chatHistory: 50,
+  /** No máximo `chatBurst` mensagens a cada `chatWindowMs` por pessoa. */
+  chatBurst: 5,
+  chatWindowMs: 10_000,
 } as const;
 
 /** Limpa o @ digitado ("@Fulano.Silva " → "fulano.silva"). Vazio ou inválido vira undefined. */

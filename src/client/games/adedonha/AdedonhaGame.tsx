@@ -10,6 +10,8 @@ import { Setup } from "./Setup";
 import { Voting } from "./Voting";
 
 export type AdedonhaProps = {
+  /** Volta para a escolha de jogos (só o anfitrião consegue). */
+  toLobby: () => void;
   s: AdedonhaState;
   meId: string;
   isHost: boolean;
@@ -27,6 +29,7 @@ export default function AdedonhaGame({ room }: GameScreenProps) {
     meId: room.me?.id ?? "",
     isHost: room.isHost,
     act: room.sendGame,
+    toLobby: () => room.send({ type: "back-to-lobby" }),
     player: (id) => room.state.players.find((p) => p.id === id),
     players: room.state.players,
   };
@@ -55,9 +58,9 @@ export default function AdedonhaGame({ room }: GameScreenProps) {
         <Final {...props} />
       )}
 
-      {room.isHost && (
+      {room.isHost && s.stage !== "final" && (
         <Button variant="ghost" className="self-center" onClick={() => room.send({ type: "back-to-lobby" })}>
-          {s.stage === "final" ? "Voltar pro lobby" : "Encerrar Adedonha e voltar pro lobby"}
+          {s.stage === "setup" ? "Escolher outro jogo" : "Encerrar Adedonha e voltar pro lobby"}
         </Button>
       )}
     </div>

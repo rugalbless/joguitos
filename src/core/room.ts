@@ -1,5 +1,6 @@
 import { getGame } from "../shared/games";
 import {
+  type ChatMessage,
   type ClientMessage,
   cleanHandle,
   isValidAvatar,
@@ -40,6 +41,7 @@ export type RoomSnapshot = {
   game: unknown;
   /** O que cada jogo guarda de uma partida para a próxima (ex.: letras que já saíram na adedonha). */
   memory?: Record<string, unknown>;
+  chat?: ChatMessage[];
 };
 
 export class RoomCore {
@@ -47,6 +49,9 @@ export class RoomCore {
   /** Estado privado do jogo atual (só existe para jogos com lógica no servidor). */
   game: unknown;
   private memory: Record<string, unknown>;
+  private chat: ChatMessage[];
+  /** Horários das últimas mensagens de cada um, para o limite de frequência (não precisa sobreviver à hibernação). */
+  private chatTimes = new Map<string, number[]>();
 
   constructor(
     private host: RoomHost,
@@ -63,10 +68,12 @@ export class RoomCore {
     };
     this.game = saved?.game ?? null;
     this.memory = saved?.memory ?? {};
+    this.chat = saved?.chat ?? [];
   }
 
   connect(connection: RoomConnection) {
     this.sendState(connection);
+    this.sendTo(connection, { type: "chat", messages: this.chat, reset: true });
   }
 
   async message(connection: RoomConnection, raw: string) {
@@ -75,6 +82,12 @@ export class RoomCore {
       msg = JSON.parse(raw);
     } catch {
       return this.sendTo(connection, { type: "error", message: "Mensagem inválida." });
+    }
+
+    if (msg.type === "chat") {
+      const error = await this.chatMessage(connection.id, msg.text);
+      if (error) this.sendTo(connection, { type: "error", message: error });
+      return;
     }
 
     const error = this.handle(connection.id, msg);
@@ -214,6 +227,36 @@ export class RoomCore {
     }
   }
 
+  /** Mensagem nova no chat: valida, guarda e manda só ela para todo mundo (sem reenviar a sala inteira). */
+  private async chatMessage(playerId: string, raw: unknown): Promise<string | void> {
+    const player = this.findPlayer(playerId);
+    if (!player) return "Entre na sala primeiro.";
+    if (typeof raw !== "string") return;
+    const text = raw.replace(/\s+/g, " ").trim().slice(0, LIMITS.maxChatLength);
+    if (!text) return;
+    if (this.chatPaused()) return "O chat volta quando a rodada acabar.";
+
+    const now = Date.now();
+    const recent = (this.chatTimes.get(playerId) ?? []).filter((t) => now - t < LIMITS.chatWindowMs);
+    if (recent.length >= LIMITS.chatBurst) return "Calma! Espera uns segundinhos.";
+    this.chatTimes.set(playerId, [...recent, now]);
+
+    const message: ChatMessage = {
+      id: `${now.toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+      playerId,
+      name: player.name,
+      text,
+      at: now,
+    };
+    this.chat = [...this.chat, message].slice(-LIMITS.chatHistory);
+    await this.host.save(this.snapshot());
+    for (const c of this.host.connections()) this.sendTo(c, { type: "chat", messages: [message] });
+  }
+
+  private chatPaused() {
+    return !!this.serverGame()?.chatPaused?.(this.game);
+  }
+
   /** Guarda a memória do jogo atual antes de ele ser descartado. */
   private rememberGame() {
     const sg = this.serverGame();
@@ -248,15 +291,19 @@ export class RoomCore {
   }
 
   private async commit() {
-    await this.host.save({ state: this.state, game: this.game, memory: this.memory });
+    await this.host.save(this.snapshot());
     for (const c of this.host.connections()) this.sendState(c);
+  }
+
+  private snapshot(): RoomSnapshot {
+    return { state: this.state, game: this.game, memory: this.memory, chat: this.chat };
   }
 
   /** Cada conexão recebe a sala + a SUA visão do jogo. */
   private sendState(connection: RoomConnection) {
     const sg = this.serverGame();
     const game = sg ? sg.view(this.game, connection.id, this.gameContext()) : null;
-    this.sendTo(connection, { type: "state", state: this.state, game });
+    this.sendTo(connection, { type: "state", state: { ...this.state, chatPaused: this.chatPaused() }, game });
   }
 
   private sendTo(connection: RoomConnection, msg: ServerMessage) {
