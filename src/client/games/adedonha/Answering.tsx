@@ -1,6 +1,8 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { ADEDONHA_LIMITS as L, startsWithLetter } from "../../../shared/games/adedonha";
-import { Avatar, Button, Card, cx } from "../../components/ui";
+import { ADEDONHA_LIMITS as L, letterMultiplier, startsWithLetter } from "../../../shared/games/adedonha";
+import { Avatar, Button, Card, Pill, cx } from "../../components/ui";
+import { Timer } from "../../components/Timer";
+import { useCountdown } from "../../lib/useCountdown";
 import { Emoji } from "../../components/Emoji";
 import type { AdedonhaProps } from "./AdedonhaGame";
 
@@ -10,6 +12,9 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
   const categories = s.config.categories;
   const letter = s.letter ?? "?";
   const stopping = s.stage === "stopping";
+  const { hardcore, lightning } = s.config;
+  const double = letterMultiplier(letter) > 1;
+  const left = useCountdown(s.endsAt ?? null, s.serverNow);
 
   // Rascunho local (o servidor guarda uma cópia, então recarregar a página não perde nada).
   const [drafts, setDrafts] = useState<string[]>(() => s.answers[meId] ?? categories.map(() => ""));
@@ -97,6 +102,12 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
             Rodada {s.round} de {s.config.rounds}
           </p>
           <p className="font-display text-2xl font-bold leading-tight">Tudo com {letter}</p>
+          {(hardcore || double) && (
+            <div className="mt-1 flex flex-wrap gap-1">
+              {hardcore && <Pill className="bg-plum-soft text-plum">Hardcore</Pill>}
+              {double && <Pill className="bg-mustard-soft text-ink">Vale o dobro!</Pill>}
+            </div>
+          )}
           <div className="mt-2 flex items-center gap-2">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
               <div
@@ -109,6 +120,9 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
             </span>
           </div>
         </div>
+        {lightning && s.endsAt && (
+          <Timer left={left} total={(s.config.lightningSeconds ?? L.defaultLightningSeconds) * 1000} size="md" />
+        )}
       </div>
 
       <div
@@ -174,11 +188,12 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
           <Button type="submit" size="lg" disabled={stopping || !value.trim()}>
             Confirmar
           </Button>
-          <div className="grid grid-cols-2 gap-2">
+          {/* No Hardcore não existe "Não sei": só dá para pular e voltar depois. */}
+          <div className={cx("grid gap-2", !hardcore && "grid-cols-2")}>
             <Button type="button" variant="soft" disabled={stopping} onClick={() => goNext()}>
               Pular
             </Button>
-            <Button
+            {!hardcore && <Button
               type="button"
               variant="soft"
               disabled={stopping}
@@ -187,11 +202,18 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
               className={cx(currentPassed && "ring-2 ring-muted")}
             >
               {currentPassed ? "Desfazer" : "Não sei"}
-            </Button>
+            </Button>}
           </div>
         </form>
       </Card>
 
+      {/* No Relâmpago quem para a rodada é o cronômetro. */}
+      {lightning ? (
+        <p className="text-center text-sm font-semibold text-muted">
+          Relâmpago: quando o tempo zerar, vale o que estiver escrito.
+        </p>
+      ) : (
+      <>
       <Button
         size="lg"
         className="h-16 text-3xl tracking-widest disabled:bg-accent! disabled:text-accent-ink!"
@@ -204,7 +226,11 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
         <Emoji e="🛑" /> STOP!
       </Button>
       {!allDone && (
-        <p className="-mt-2 text-center text-xs text-muted">O STOP libera quando você responder ou passar todas.</p>
+        <p className="-mt-2 text-center text-xs text-muted">
+          {hardcore ? "O STOP libera quando você responder todas." : "O STOP libera quando você responder ou passar todas."}
+        </p>
+      )}
+      </>
       )}
 
       <div className="rounded-blob bg-surface-2 p-4">
@@ -236,10 +262,12 @@ export function Answering({ s, meId, isHost, act, player }: AdedonhaProps) {
         <div className="fixed inset-0 z-30 grid place-items-center bg-bg">
           <div className="text-center">
             <p className="animate-stamp rounded-3xl border-8 border-accent px-8 py-4 font-display text-7xl font-bold text-accent">
-              STOP!
+              {s.stoppedBy ? "STOP!" : "TEMPO!"}
             </p>
             <p className="mt-6 text-lg font-bold">
-              {s.stoppedBy === meId ? "Você" : (player(s.stoppedBy ?? "")?.name ?? "Alguém")} gritou STOP
+              {s.stoppedBy
+                ? `${s.stoppedBy === meId ? "Você" : (player(s.stoppedBy)?.name ?? "Alguém")} gritou STOP`
+                : "Acabou o tempo"}
             </p>
             <p className="text-muted">Juntando as respostas…</p>
           </div>

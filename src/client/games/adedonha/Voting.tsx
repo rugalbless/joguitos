@@ -1,4 +1,4 @@
-import { answerKey, normalizeAnswer, rejectionKey, startsWithLetter } from "../../../shared/games/adedonha";
+import { POINTS, answerKey, letterMultiplier, normalizeAnswer, rejectionKey, startsWithLetter } from "../../../shared/games/adedonha";
 import { Avatar, Button, Pill, cx } from "../../components/ui";
 import type { AdedonhaProps } from "./AdedonhaGame";
 
@@ -14,6 +14,7 @@ export function Voting({ s, meId, isHost, act, player }: AdedonhaProps) {
     if (n) counts.set(n, (counts.get(n) ?? 0) + 1);
   }
 
+  const repeatedPts = s.config.hardcore ? 0 : POINTS.repeated * letterMultiplier(letter);
   const done = s.votesDone.includes(meId);
   const plays = s.participants.includes(meId);
   const voters = s.participants.filter((id) => player(id)?.connected);
@@ -66,7 +67,7 @@ export function Voting({ s, meId, isHost, act, player }: AdedonhaProps) {
                   {(auto || (counts.get(answerKey(text)) ?? 0) > 1 || rejectedBy.length > 0) && (
                     <div className="mt-1 flex flex-wrap gap-1">
                       {auto && <Pill className="bg-plum-soft text-plum">{auto}</Pill>}
-                      {!auto && (counts.get(answerKey(text)) ?? 0) > 1 && <Pill className="bg-mustard-soft text-ink">repetida · 5 pts</Pill>}
+                      {!auto && (counts.get(answerKey(text)) ?? 0) > 1 && <Pill className="bg-mustard-soft text-ink">repetida · {repeatedPts} pts</Pill>}
                       {!auto && rejectedBy.length > 0 && (
                         <Pill className="bg-plum-soft text-plum">
                           {rejectedBy.length}/{needed} não vale

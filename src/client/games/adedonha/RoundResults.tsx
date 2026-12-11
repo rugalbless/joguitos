@@ -1,7 +1,7 @@
 import { Avatar, Button, Card, Pill, cx } from "../../components/ui";
 import { Emoji } from "../../components/Emoji";
 import type { AdedonhaProps } from "./AdedonhaGame";
-import { STATUS_LABEL } from "./labels";
+import { statusLabel } from "./labels";
 
 export function RoundResults({ s, meId, isHost, act, player }: AdedonhaProps) {
   const ranked = [...s.participants].sort((a, b) => (s.totals[b] ?? 0) - (s.totals[a] ?? 0));
@@ -28,7 +28,10 @@ export function RoundResults({ s, meId, isHost, act, player }: AdedonhaProps) {
               <span className="w-6 text-center font-display text-lg text-muted">{i + 1}</span>
               <Avatar avatar={p?.avatar ?? "❔"} size="sm" online={!!p?.connected} />
               <span className="flex-1 truncate font-bold">{p?.name}</span>
-              <span className="font-bold text-sage">+{s.roundPoints[id] ?? 0}</span>
+              <span className={cx("font-bold", (s.roundPoints[id] ?? 0) < 0 ? "text-plum" : "text-sage")}>
+                {(s.roundPoints[id] ?? 0) < 0 ? "" : "+"}
+                {s.roundPoints[id] ?? 0}
+              </span>
               <span className="w-14 text-right font-display text-xl font-bold tabular-nums">{s.totals[id] ?? 0}</span>
             </li>
           );
@@ -47,7 +50,7 @@ export function RoundResults({ s, meId, isHost, act, player }: AdedonhaProps) {
               <ul className="mt-2 flex flex-col gap-1.5">
                 {s.participants.map((id) => {
                   const r = s.results?.[id]?.[cat];
-                  const label = r ? STATUS_LABEL[r.status] : null;
+                  const label = r ? statusLabel(r) : null;
                   return (
                     <li key={id} className="flex items-center gap-2 text-sm">
                       <Avatar avatar={player(id)?.avatar ?? "❔"} size="sm" />

@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
-import { ADEDONHA_LIMITS as L, ADEDONHA_PRESETS } from "../../../shared/games/adedonha";
+import { ADEDONHA_LIMITS as L, ADEDONHA_PRESETS, ADEDONHA_RULES } from "../../../shared/games/adedonha";
+import { Segmented } from "../../components/Segmented";
 import { Avatar, Button, Card, cx } from "../../components/ui";
 import { Emoji } from "../../components/Emoji";
 import type { AdedonhaProps } from "./AdedonhaGame";
@@ -25,7 +26,7 @@ export function Setup({ s, meId, isHost, act, players }: AdedonhaProps) {
           <Emoji e="🔤" />
         </p>
         <h2 className="mt-1 text-3xl font-bold">Adedonha</h2>
-        <p className="mt-1 text-muted">O anfitrião escolhe as categorias e as rodadas. Quando todo mundo apertar PRONTO, começa!</p>
+        <p className="mt-1 text-muted">O anfitrião escolhe as categorias, as rodadas e as regras. Quando todo mundo apertar PRONTO, começa!</p>
       </Card>
 
       {!isHost && <p className="-mb-1 text-center text-sm font-bold text-muted">Só o anfitrião mexe nas configurações.</p>}
@@ -82,6 +83,45 @@ export function Setup({ s, meId, isHost, act, players }: AdedonhaProps) {
           </Button>
         </div>
       </Card>
+
+      <Card>
+        <h3 className="mb-1 text-xl font-bold">Regras extras</h3>
+        <p className="mb-3 text-sm text-muted">Dá para ligar mais de uma.</p>
+        <ul className="flex flex-col divide-y divide-line">
+          {ADEDONHA_RULES.map((r) => {
+            const on = !!s.config[r.id];
+            return (
+              <li key={r.id} className="py-2.5 first:pt-0 last:pb-0">
+                <button
+                  role="switch"
+                  aria-checked={on}
+                  onClick={() => act({ type: "set-rule", rule: r.id, on: !on })}
+                  className="flex w-full items-center gap-3 text-left"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-lg font-semibold">{r.name}</span>
+                    <span className="block text-sm text-muted">{r.description}</span>
+                  </span>
+                  {/* Interruptor */}
+                  <span className={cx("relative h-7 w-12 shrink-0 rounded-full transition", on ? "bg-accent" : "bg-surface-2 ring-1 ring-line")}>
+                    <span className={cx("absolute top-1 size-5 rounded-full transition-all", on ? "left-6 bg-accent-ink" : "left-1 bg-muted")} />
+                  </span>
+                </button>
+                {r.id === "lightning" && on && (
+                  <div className="mt-3">
+                    <Segmented
+                      label="Tempo de cada rodada"
+                      value={s.config.lightningSeconds ?? L.defaultLightningSeconds}
+                      options={L.lightningOptions.map((sec) => ({ id: sec, label: `${sec}s` }))}
+                      onChange={(sec) => act({ type: "set-lightning-seconds", seconds: sec })}
+                    />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
       </fieldset>
 
       <Card>
@@ -123,7 +163,7 @@ export function Setup({ s, meId, isHost, act, players }: AdedonhaProps) {
             "PRONTO"
           )}
         </Button>
-        <p className="mt-2 text-center text-xs text-muted">Se o anfitrião mudar as categorias ou as rodadas, todo mundo precisa apertar PRONTO de novo.</p>
+        <p className="mt-2 text-center text-xs text-muted">Se o anfitrião mudar as categorias, as rodadas ou as regras, todo mundo precisa apertar PRONTO de novo.</p>
       </div>
     </>
   );

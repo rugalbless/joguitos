@@ -40,12 +40,29 @@ export const ADEDONHA_LIMITS = {
   maxCategoryLength: 30,
   maxAnswerLength: 40,
   stopCountdownMs: 3000,
+  /** Tempos do modo Relâmpago, em segundos. */
+  lightningOptions: [45, 60, 90, 120],
+  defaultLightningSeconds: 60,
 } as const;
 
-export const POINTS = { unique: 10, repeated: 5 } as const;
+/** `empty` só vale no Hardcore (categoria em branco tira pontos). */
+export const POINTS = { unique: 10, repeated: 5, hardcoreEmpty: -5 } as const;
 
-// Letras difíceis (K, Q, W, X, Y, Z) ficam de fora.
+/** Regras extras que o anfitrião liga na configuração. Dá para combinar. */
+export type AdedonhaRule = "hardcore" | "lightning" | "hardLetters";
+
+export const ADEDONHA_RULES: { id: AdedonhaRule; name: string; description: string }[] = [
+  { id: "hardcore", name: "Hardcore", description: "Repetida vale 0, não tem \"Não sei\" e categoria em branco tira 5 pontos." },
+  { id: "lightning", name: "Relâmpago", description: "Sem STOP: a rodada acaba para todos quando o tempo zerar." },
+  { id: "hardLetters", name: "Letras difíceis", description: "K, Q, W, X, Y e Z entram no sorteio, e a rodada com elas vale o dobro." },
+];
+
+// Letras difíceis (K, Q, W, X, Y, Z) só entram com a regra "Letras difíceis".
 export const ADEDONHA_LETTERS = "ABCDEFGHIJLMNOPRSTUV".split("");
+export const ADEDONHA_HARD_LETTERS = "KQWXYZ".split("");
+
+/** Rodada com letra difícil vale o dobro. */
+export const letterMultiplier = (letter: string) => (ADEDONHA_HARD_LETTERS.includes(letter) ? 2 : 1);
 
 /** Quantas letras sorteadas a sala lembra entre uma partida e outra, para não repetir tão cedo. */
 export const LETTER_MEMORY = 12;
@@ -56,9 +73,10 @@ export const LETTER_MEMORY = 12;
  * a que acabou de sair tem ~10% da chance de uma que não saiu, e a chance vai subindo até o normal.
  * `recent` vai da mais antiga para a mais nova.
  */
-export function drawLetter(usedThisMatch: string[], recent: string[], random = Math.random) {
-  let pool = ADEDONHA_LETTERS.filter((l) => !usedThisMatch.includes(l));
-  if (pool.length === 0) pool = ADEDONHA_LETTERS;
+export function drawLetter(usedThisMatch: string[], recent: string[], hardLetters = false, random = Math.random) {
+  const letters = hardLetters ? [...ADEDONHA_LETTERS, ...ADEDONHA_HARD_LETTERS] : ADEDONHA_LETTERS;
+  let pool = letters.filter((l) => !usedThisMatch.includes(l));
+  if (pool.length === 0) pool = letters;
   const weights = pool.map((l) => {
     const i = recent.lastIndexOf(l);
     if (i < 0) return 1;
@@ -94,6 +112,11 @@ export type AdedonhaState = {
     categories: string[];
     custom: string[];
     rounds: number;
+    /** Regras extras (opcionais: salas salvas antes delas não têm). */
+    hardcore?: boolean;
+    lightning?: boolean;
+    lightningSeconds?: number;
+    hardLetters?: boolean;
   };
   ready: string[];
   round: number;
@@ -109,8 +132,13 @@ export type AdedonhaState = {
   passed: Record<string, number[]>;
   /** Quantas categorias cada jogador já resolveu, preenchendo ou passando (sempre público). */
   progress: Record<string, number>;
+  /** Quem gritou STOP. null com a rodada parando: acabou o tempo do Relâmpago (ou o anfitrião encerrou). */
   stoppedBy: string | null;
   stopAt: number | null;
+  /** Relâmpago: quando a rodada acaba. */
+  endsAt?: number | null;
+  /** Relógio do servidor no envio, para o cronômetro ficar igual em todos os celulares. */
+  serverNow?: number;
   votingIndex: number;
   /** `${categoria}:${jogador}` -> quem votou que a resposta NÃO vale. */
   rejections: Record<string, string[]>;
@@ -125,6 +153,8 @@ export type AdedonhaAction =
   | { type: "toggle-category"; name: string }
   | { type: "add-category"; name: string }
   | { type: "set-rounds"; rounds: number }
+  | { type: "set-rule"; rule: AdedonhaRule; on: boolean }
+  | { type: "set-lightning-seconds"; seconds: number }
   | { type: "ready"; ready: boolean }
   | { type: "answer"; index: number; text: string }
   | { type: "pass"; index: number; passed: boolean }
@@ -176,18 +206,21 @@ export const rejectionKey = (category: number, playerId: string) => `${category}
  * Pontua uma categoria. `isRejected` diz se a maioria votou contra a resposta.
  * Respostas válidas únicas valem 10. Respostas válidas que aparecem igual para mais de um jogador valem 5.
  * Singular e plural contam como iguais ("Gato" e "Gatos" são a mesma resposta).
+ * Letra difícil dobra os pontos. No Hardcore, repetida vale 0 e em branco tira 5 (o dobro não vale para a perda).
  */
 export function scoreCategory(
   answers: Record<string, string>,
   letter: string,
   isRejected: (playerId: string) => boolean,
+  rules: { hardcore?: boolean } = {},
 ): Record<string, AnswerResult> {
+  const mult = letterMultiplier(letter);
   const out: Record<string, AnswerResult> = {};
   const valid: Record<string, string> = {};
 
   for (const [id, raw] of Object.entries(answers)) {
     const norm = normalizeAnswer(raw);
-    if (!norm) out[id] = { status: "empty", points: 0 };
+    if (!norm) out[id] = { status: "empty", points: rules.hardcore ? POINTS.hardcoreEmpty : 0 };
     else if (!norm.startsWith(letter.toLowerCase())) out[id] = { status: "wrong-letter", points: 0 };
     else if (isRejected(id)) out[id] = { status: "rejected", points: 0 };
     else valid[id] = answerKey(raw);
@@ -198,8 +231,8 @@ export function scoreCategory(
   for (const [id, norm] of Object.entries(valid)) {
     out[id] =
       counts.get(norm)! > 1
-        ? { status: "repeated", points: POINTS.repeated }
-        : { status: "unique", points: POINTS.unique };
+        ? { status: "repeated", points: rules.hardcore ? 0 : POINTS.repeated * mult }
+        : { status: "unique", points: POINTS.unique * mult };
   }
   return out;
 }

@@ -67,6 +67,23 @@ export const adedonha: ServerGame<AdedonhaState, AdedonhaAction> = {
         s.ready = [];
         return;
       }
+      case "set-rule": {
+        if (s.stage !== "setup") return;
+        if (!isHost) return "Só o anfitrião muda as configurações.";
+        if (a.rule !== "hardcore" && a.rule !== "lightning" && a.rule !== "hardLetters") return;
+        s.config[a.rule] = !!a.on;
+        if (a.rule === "lightning") s.config.lightningSeconds ??= L.defaultLightningSeconds;
+        s.ready = [];
+        return;
+      }
+      case "set-lightning-seconds": {
+        if (s.stage !== "setup") return;
+        if (!isHost) return "Só o anfitrião muda as configurações.";
+        if (!(L.lightningOptions as readonly number[]).includes(a.seconds)) return;
+        s.config.lightningSeconds = a.seconds;
+        s.ready = [];
+        return;
+      }
       case "ready": {
         if (s.stage !== "setup") return;
         s.ready = s.ready.filter((id) => id !== me);
@@ -89,6 +106,7 @@ export const adedonha: ServerGame<AdedonhaState, AdedonhaAction> = {
       }
       case "pass": {
         if ((s.stage !== "answering" && s.stage !== "stopping") || !plays) return;
+        if (s.config.hardcore && a.passed) return "No Hardcore não tem \"Não sei\".";
         if (!(a.index >= 0 && a.index < s.config.categories.length)) return;
         const list = (s.passed[me] ?? []).filter((i) => i !== a.index);
         if (a.passed) {
@@ -101,6 +119,7 @@ export const adedonha: ServerGame<AdedonhaState, AdedonhaAction> = {
       }
       case "stop": {
         if (s.stage !== "answering" || !plays) return;
+        if (s.config.lightning) return "No Relâmpago quem para a rodada é o cronômetro.";
         if (s.progress[me] < s.config.categories.length) return "Responda ou passe todas as categorias antes de gritar STOP!";
         beginStop(s, me, ctx);
         return;
@@ -154,6 +173,10 @@ export const adedonha: ServerGame<AdedonhaState, AdedonhaAction> = {
   },
 
   tick(s, ctx) {
+    if (s.stage === "answering" && s.endsAt && ctx.now >= s.endsAt) {
+      beginStop(s, null, ctx);
+      return;
+    }
     if (s.stage === "stopping" && s.stopAt !== null && ctx.now >= s.stopAt) {
       s.stage = "voting";
       s.votingIndex = 0;
@@ -167,16 +190,17 @@ export const adedonha: ServerGame<AdedonhaState, AdedonhaAction> = {
     if (s.stage === "voting") maybeAdvanceVoting(s, ctx);
   },
 
-  view(s, me) {
+  view(s, me, ctx) {
     // Até o STOP, cada celular só vê as próprias respostas.
     if (s.stage === "answering" || s.stage === "stopping") {
       return {
         ...s,
+        serverNow: ctx.now,
         answers: s.answers[me] ? { [me]: s.answers[me] } : {},
         passed: s.passed[me] ? { [me]: s.passed[me] } : {},
       };
     }
-    return s;
+    return { ...s, serverNow: ctx.now };
   },
 };
 
@@ -195,6 +219,7 @@ function freshState(config: AdedonhaState["config"]): AdedonhaState {
     progress: {},
     stoppedBy: null,
     stopAt: null,
+    endsAt: null,
     votingIndex: 0,
     rejections: {},
     votesDone: [],
@@ -215,7 +240,7 @@ function maybeStart(s: AdedonhaState, ctx: GameContext) {
 }
 
 function startRound(s: AdedonhaState, ctx: GameContext) {
-  const letter = drawLetter(s.usedLetters, s.recentLetters ?? []);
+  const letter = drawLetter(s.usedLetters, s.recentLetters ?? [], !!s.config.hardLetters);
   s.recentLetters = [...(s.recentLetters ?? []), letter].slice(-LETTER_MEMORY);
 
   s.participants = connectedIds(ctx);
@@ -227,6 +252,8 @@ function startRound(s: AdedonhaState, ctx: GameContext) {
   s.progress = Object.fromEntries(s.participants.map((id) => [id, 0]));
   s.stoppedBy = null;
   s.stopAt = null;
+  s.endsAt = s.config.lightning ? ctx.now + (s.config.lightningSeconds ?? L.defaultLightningSeconds) * 1000 : null;
+  if (s.endsAt) ctx.setTimer(s.endsAt);
   s.votingIndex = 0;
   s.rejections = {};
   s.votesDone = [];
@@ -257,9 +284,10 @@ function updateProgress(s: AdedonhaState, id: string) {
   s.progress[id] = s.answers[id].filter((t, i) => t.trim() || passed.includes(i)).length;
 }
 
-function beginStop(s: AdedonhaState, by: string, ctx: GameContext) {
+function beginStop(s: AdedonhaState, by: string | null, ctx: GameContext) {
   s.stage = "stopping";
   s.stoppedBy = by;
+  s.endsAt = null;
   s.stopAt = ctx.now + L.stopCountdownMs;
   ctx.setTimer(s.stopAt);
 }
@@ -287,7 +315,12 @@ function scoreRound(s: AdedonhaState, ctx: GameContext) {
 
   s.config.categories.forEach((_, cat) => {
     const answers = Object.fromEntries(s.participants.map((id) => [id, s.answers[id]?.[cat] ?? ""]));
-    const scored = scoreCategory(answers, letter, (id) => (s.rejections[rejectionKey(cat, id)]?.length ?? 0) > others / 2);
+    const scored = scoreCategory(
+      answers,
+      letter,
+      (id) => (s.rejections[rejectionKey(cat, id)]?.length ?? 0) > others / 2,
+      { hardcore: s.config.hardcore },
+    );
     for (const id of s.participants) results[id][cat] = scored[id];
   });
 
